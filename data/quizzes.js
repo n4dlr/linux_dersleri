@@ -12,7 +12,7 @@ window.LinuxGuide = window.LinuxGuide || { sections: [], lessons: [], quizzes: {
     q("Serverlərdə niyə terminal üstün tutulur?", ["Sürətli və avtomatlaşdırılır", "Rəngsiz olduğu üçün", "İnternet istəmir", "Fayl silmir"], 0, "Skriptlər və uzaq idarə üçün idealdır.")
   ];
   Q[2] = [
-    q("Promptun sonundakı $ işarəsi kimi bildirir?", ["Adi istifadəçi", "root", "Qonaq wifi", "Xəta"], 0, "# işarəsi root istifadəçisini göstərir."),
+    q("Promptun sonundakı $ işarəsi kimi bildirir?", ["Adi istifadəçi", "root", "Qonaq wifi", "Xəta"], 0, "$ adi istifadəçini, # isə root istifadəçisini göstərir."),
     q("Fayl adını avtomatik tamamlayan düymə?", ["Tab", "CapsLock", "Shift", "Insert"], 0, "Xətasız və sürətli yazmaq üçün vacibdir."),
     q("İşləyən əmri dərhal dayandıran kombinasiya?", ["Ctrl+C", "Ctrl+A", "Ctrl+S", "Ctrl+Z"], 0, "SIGINT siqnalı göndərir."),
     q("Yazılmış komanda tarixçəsini göstərən əmr?", ["history", "past", "logs", "back"], 0, "↑/↓ oxları ilə də keçmək olur."),
