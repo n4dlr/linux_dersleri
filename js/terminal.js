@@ -3,62 +3,145 @@
   "use strict";
   var LG = window.LinuxGuide = window.LinuxGuide || {};
 
-  var KNOWN_CMDS = ["ls", "pwd", "cd", "mkdir", "touch", "cat", "echo", "cp", "mv", "rm", "grep", "find", "head", "tail", "wc", "chmod", "whoami", "id", "uname", "hostname", "date", "ps", "df", "free", "uptime", "env", "history", "clear", "help", "man", "reset"];
+  var SIM_CMDS = [
+    "ls", "pwd", "cd", "mkdir", "rmdir", "touch", "cat", "nl", "less", "echo",
+    "cp", "mv", "rm", "ln", "readlink", "realpath", "stat", "file", "tree",
+    "diff", "tee", "grep", "sed", "awk", "cut", "sort", "uniq", "tr", "find",
+    "head", "tail", "wc", "basename", "dirname", "chmod", "chown", "chgrp",
+    "whoami", "id", "uname", "hostname", "date", "cal", "ps", "pgrep", "top",
+    "kill", "df", "free", "lsblk", "dmesg", "uptime", "env", "export", "alias",
+    "which", "history", "ss", "ip", "systemctl", "journalctl", "crontab",
+    "clear", "help", "man", "reset"
+  ];
+
+  var INFO_ONLY_CMDS = [
+    "ssh", "scp", "apt", "dnf", "pacman", "dpkg", "rpm",
+    "ping", "curl", "wget", "dig", "traceroute",
+    "mount", "umount", "nice", "watch", "reboot", "shutdown"
+  ];
+
+  var KNOWN_CMDS = SIM_CMDS.concat(INFO_ONLY_CMDS);
 
   var MAN = {
     ls: "ls [-l] [-a] [-la] [yol] — qovluq məzmununu göstərir.",
     pwd: "pwd — hazırkı qovluğun tam yolunu göstərir.",
     cd: "cd [yol | .. | ~ | -] — qovluğa keçid edir.",
     mkdir: "mkdir [-p] <qovluq> — yeni qovluq yaradır.",
+    rmdir: "rmdir <qovluq> — yalnız boş qovluğu silir.",
     touch: "touch <fayl> — boş fayl yaradır.",
-    cat: "cat <fayl> — fayl məzmununu göstərir.",
+    cat: "cat [-n] <fayl> — fayl məzmununu göstərir.",
+    nl: "nl [fayl] — hər sətri nömrələyərək göstərir.",
+    less: "less <fayl> — böyük faylı səhifə-səhifə oxumaq üçün (real sistemdə q ilə çıxılır).",
     echo: "echo <mətn> [> | >> fayl] — mətni ekrana və ya fayla yazır.",
     cp: "cp [-r] <mənbə> <hədəf> — fayl/qovluq kopyalayır.",
     mv: "mv <mənbə> <hədəf> — köçürür və ya adını dəyişir.",
     rm: "rm [-r] [-f] <ad> — fayl/qovluğu daimi silir.",
-    grep: "grep [-i] [-n] <söz> [fayl] — mətndə axtarış edir.",
+    ln: "ln -s <hədəf> <link> — simvolik link (symlink) yaradır.",
+    readlink: "readlink <link> — symlink hədəfini göstərir.",
+    realpath: "realpath <yol> — tam mütləq yolu qaytarır.",
+    stat: "stat [-c %a] <fayl> — fayl metadata və icazəsini göstərir.",
+    file: "file <fayl> — faylın real növünü müəyyən edir.",
+    tree: "tree [-L dərinlik] [yol] — qovluq strukturunu ağac kimi göstərir.",
+    diff: "diff [-u] <fayl1> <fayl2> — iki fayl arasındakı fərqləri göstərir.",
+    tee: "tee [-a] <fayl> — stdin-i həm ekrana, həm fayla yazır.",
+    grep: "grep [-i] [-n] [-v] <söz> [fayl] — mətndə axtarış edir.",
+    sed: "sed 's/kohnə/yeni/g' [fayl] — şablon üzrə mətn əvəzləməsi edir.",
+    awk: "awk [-F'ayırıcı'] '{print $1, $2}' [fayl] — sütunlar üzrə mətn çıxarır.",
+    cut: "cut -d' ' -f1,3 [fayl] | cut -c1-10 — sütun və ya simvol kəsir.",
+    sort: "sort [-n] [-r] [-u] [fayl] — sətirləri sıralayır.",
+    uniq: "uniq [-c] [-d] [fayl] — ardıcıl təkrarlanan sətirləri süzür.",
+    tr: "tr 'a-z' 'A-Z' | tr -d 'simvol' | tr -s ' ' — simvolları çevirir və ya silir.",
     find: "find [yol] [-name şablon] — fayl adına görə axtarır.",
     head: "head [-n N] [fayl] — ilk N sətri göstərir.",
     tail: "tail [-n N] [fayl] — son N sətri göstərir.",
-    wc: "wc [-l] [fayl] — sətir/söz sayını göstərir.",
+    wc: "wc [-l] [fayl] — sətir sayını göstərir.",
+    basename: "basename <yol> [sonluq] — yoldan yalnız fayl adını çıxarır.",
+    dirname: "dirname <yol> — yoldan yalnız qovluq hissəsini çıxarır.",
     chmod: "chmod <755|644|600|+x> <fayl> — icazəni dəyişir.",
+    chown: "chown [-R] <sahib[:qrup]> <fayl> — fayl sahibini dəyişir.",
+    chgrp: "chgrp [-R] <qrup> <fayl> — fayl qrupunu dəyişir.",
+    ps: "ps [aux] — aktiv prosesləri göstərir.",
+    pgrep: "pgrep [-a] <ad> — proses adına görə PID tapır.",
+    top: "top — CPU/RAM və aktiv proses snapshot-u.",
+    kill: "kill [-9] <PID> — prosesi dayandırır (SIGTERM/SIGKILL).",
+    which: "which <komanda> — komandanın $PATH üzrə yerini göstərir.",
+    alias: "alias [ad='komanda'] — qısa komanda ləqəbi yaradır.",
+    export: "export AÇAR=DƏYƏR — mühit dəyişəni təyin edir.",
     df: "df -h — disk sahəsini göstərir.",
     free: "free -h — RAM istifadəsini göstərir.",
-    ps: "ps — aktiv prosesləri göstərir.",
-    uptime: "uptime — işləmə müddəti və load average."
+    lsblk: "lsblk — blok cihazlarını (disk/bölmə) göstərir.",
+    dmesg: "dmesg — kernel mesajlarını göstərir.",
+    uptime: "uptime — işləmə müddəti və load average.",
+    cal: "cal — cari ayın təqvimini göstərir.",
+    ss: "ss -tulnp — dinləyən TCP/UDP portlarını göstərir (simulyasiya).",
+    ip: "ip a — şəbəkə interfeysləri və IP ünvanları (simulyasiya).",
+    systemctl: "systemctl <status|start|stop|restart|reload|enable> <servis> (simulyasiya).",
+    journalctl: "journalctl [-u servis] [-p err] [-n N] — systemd loqları (simulyasiya).",
+    crontab: "crontab -l — planlaşdırılmış işlər siyahısı (simulyasiya)."
   };
 
   function createInitialFs() {
     return {
-      type: "dir", mode: "755", children: {
+      type: "dir", mode: "755", owner: "root", group: "root", children: {
         home: {
-          type: "dir", mode: "755", children: {
+          type: "dir", mode: "755", owner: "root", group: "root", children: {
             nadir: {
-              type: "dir", mode: "755", children: {
-                "qeyd.txt": { type: "file", mode: "644", content: "Linux öyrənmə siyahısı:\n- pwd və ls\n- grep və pipe\n" },
-                "app.log": { type: "file", mode: "644", content: "2026-12-28 INFO Server başladı\n2026-12-28 WARN Disk 78%\n2026-12-28 ERROR DB timeout\n2026-12-28 INFO Retry uğurlu\n2026-12-28 ERROR Port 8080 məşğuldur\n" },
-                "deploy.sh": { type: "file", mode: "644", content: "#!/bin/bash\necho \"Deploy başlayır...\"\n" },
-                ".bashrc": { type: "file", mode: "644", content: "alias ll='ls -lah'\nexport PATH=\"/usr/local/bin:/usr/bin:/bin\"\n" }
+              type: "dir", mode: "755", owner: "nadir", group: "nadir", children: {
+                "qeyd.txt": { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "Linux öyrənmə siyahısı:\n- pwd və ls\n- grep və pipe\n" },
+                "yeni.txt": { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "Linux öyrənmə siyahısı:\n- pwd və ls\n- grep, sed və awk\n" },
+                "app.log": { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "2026-12-28 INFO Server başladı\n2026-12-28 WARN Disk 78%\n2026-12-28 ERROR DB timeout\n2026-12-28 INFO Retry uğurlu\n2026-12-28 ERROR Port 8080 məşğuldur\n" },
+                "deploy.sh": { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "#!/bin/bash\necho \"Deploy başlayır...\"\n" },
+                ".bashrc": { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "alias ll='ls -lah'\nexport PATH=\"/usr/local/bin:/usr/bin:/bin\"\n" }
               }
             }
           }
         },
         etc: {
-          type: "dir", mode: "755", children: {
-            "os-release": { type: "file", mode: "644", content: "NAME=\"Ubuntu\"\nVERSION=\"24.04 LTS\"\nID=ubuntu\nPRETTY_NAME=\"Ubuntu 24.04 LTS (Simulyator)\"\n" },
-            "hostname": { type: "file", mode: "644", content: "linux-lab\n" }
+          type: "dir", mode: "755", owner: "root", group: "root", children: {
+            "os-release": { type: "file", mode: "644", owner: "root", group: "root", content: "NAME=\"Ubuntu\"\nVERSION=\"24.04 LTS\"\nID=ubuntu\nPRETTY_NAME=\"Ubuntu 24.04 LTS (Simulyator)\"\n" },
+            "hostname": { type: "file", mode: "644", owner: "root", group: "root", content: "linux-lab\n" },
+            "passwd": { type: "file", mode: "644", owner: "root", group: "root", content: "root:x:0:0:root:/root:/bin/bash\nnadir:x:1000:1000:Nadir:/home/nadir:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\n" }
           }
         },
         var: {
-          type: "dir", mode: "755", children: {
+          type: "dir", mode: "755", owner: "root", group: "root", children: {
             log: {
-              type: "dir", mode: "755", children: {
-                "syslog": { type: "file", mode: "644", content: "INFO systemd started\nINFO sshd listening on 22\nERROR nginx reload failed\n" }
+              type: "dir", mode: "755", owner: "root", group: "root", children: {
+                "syslog": { type: "file", mode: "644", owner: "root", group: "root", content: "INFO systemd started\nINFO sshd listening on 22\nERROR nginx reload failed\n" }
               }
             }
           }
         },
-        tmp: { type: "dir", mode: "777", children: {} }
+        tmp: { type: "dir", mode: "777", owner: "root", group: "root", children: {} }
+      }
+    };
+  }
+
+  function createSession() {
+    return {
+      fs: createInitialFs(),
+      cwd: "/home/nadir",
+      prevCwd: "/home/nadir",
+      history: [],
+      lastCmd: "",
+      usedCmds: [],
+      env: {
+        USER: "nadir",
+        HOME: "/home/nadir",
+        SHELL: "/bin/bash",
+        PATH: "/usr/local/bin:/usr/bin:/bin"
+      },
+      aliases: { ll: "ls -la" },
+      procs: [
+        { pid: 1, user: "root", cpu: "0.1", mem: "0.4", time: "00:00:04", cmd: "systemd" },
+        { pid: 412, user: "root", cpu: "0.0", mem: "0.2", time: "00:00:01", cmd: "sshd" },
+        { pid: 820, user: "www-data", cpu: "0.4", mem: "1.2", time: "00:00:09", cmd: "nginx" },
+        { pid: 1044, user: "nadir", cpu: "0.0", mem: "0.3", time: "00:00:00", cmd: "bash" }
+      ],
+      services: {
+        nginx: { active: true, enabled: true, desc: "High performance web server" },
+        ssh: { active: true, enabled: true, desc: "OpenBSD Secure Shell server" },
+        docker: { active: false, enabled: false, desc: "Docker Application Container Engine" }
       }
     };
   }
@@ -99,20 +182,72 @@
   function modeToSym(type, mode) {
     var m = String(mode || "644");
     var map = { "0": "---", "1": "--x", "2": "-w-", "3": "-wx", "4": "r--", "5": "r-x", "6": "rw-", "7": "rwx" };
-    return (type === "dir" ? "d" : "-") + (map[m[0]] || "r--") + (map[m[1]] || "r--") + (map[m[2]] || "r--");
+    var t = type === "dir" ? "d" : (type === "symlink" ? "l" : "-");
+    return t + (map[m[0]] || "r--") + (map[m[1]] || "r--") + (map[m[2]] || "r--");
   }
 
-  function renderTree(node, name, prefix, out) {
-    var mark = node.type === "dir" ? "/" : (node.mode && node.mode[0] === "7" ? "*" : "");
+  function renderTree(node, name, prefix, out, depth, maxDepth) {
+    var mark = node.type === "dir" ? "/" : (node.type === "symlink" ? " -> " + node.target : (node.mode && node.mode[0] === "7" ? "*" : ""));
     out.push(prefix + name + mark + "  [" + node.mode + "]");
-    if (node.type === "dir") {
+    if (node.type === "dir" && (maxDepth == null || depth < maxDepth)) {
       var keys = Object.keys(node.children).sort();
       keys.forEach(function (k, idx) {
         if (k === ".bashrc" && name === "nadir") return;
         var nextPrefix = prefix + (idx === keys.length - 1 ? "  " : "| ");
-        renderTree(node.children[k], k, prefix ? nextPrefix : "  ", out);
+        renderTree(node.children[k], k, prefix ? nextPrefix : "  ", out, depth + 1, maxDepth);
       });
     }
+  }
+
+  function setOwnerRecursive(node, owner, group) {
+    if (owner) node.owner = owner;
+    if (group) node.group = group;
+    if (node.type === "dir") {
+      Object.keys(node.children).forEach(function (k) { setOwnerRecursive(node.children[k], owner, group); });
+    }
+  }
+
+  function expandCharRange(spec) {
+    var res = "";
+    for (var i = 0; i < spec.length; i++) {
+      if (i + 2 < spec.length && spec[i + 1] === "-") {
+        var c0 = spec.charCodeAt(i), c1 = spec.charCodeAt(i + 2);
+        var step = c0 <= c1 ? 1 : -1;
+        for (var c = c0; step > 0 ? c <= c1 : c >= c1; c += step) res += String.fromCharCode(c);
+        i += 2;
+      } else {
+        res += spec[i];
+      }
+    }
+    return res;
+  }
+
+  function readInputOrFile(st, args, stdin, cmdName) {
+    var files = args.filter(function (a) { return a[0] !== "-"; });
+    if (files.length) {
+      var n = getNode(st.fs, normPath(st.cwd, files[0]));
+      if (!n || n.type !== "file") return { err: cmdName + ": '" + files[0] + "' tapılmadı\n" };
+      return { text: n.content || "" };
+    }
+    return { text: stdin || "" };
+  }
+
+  function parseRanges(spec) {
+    var indices = [];
+    spec.split(",").forEach(function (part) {
+      var m = part.match(/^(\d+)(?:-(\d+))?$/);
+      if (!m) return;
+      var a = parseInt(m[1], 10), b = m[2] ? parseInt(m[2], 10) : a;
+      for (var i = a; i <= b; i++) indices.push(i);
+    });
+    return indices;
+  }
+
+  function expandEnv(st, s) {
+    return s.replace(/\$([A-Z_][A-Z0-9_]*)/g, function (_, k) {
+      if (k === "PWD") return st.cwd;
+      return Object.prototype.hasOwnProperty.call(st.env, k) ? st.env[k] : "";
+    });
   }
 
   var CHALLENGES = [
@@ -122,10 +257,6 @@
     { id: "c4", label: "deploy.sh faylına icra icazəsi ver (chmod +x / 755)", test: function (st) { var n = getNode(st.fs, "/home/nadir/deploy.sh"); return n && n.mode && parseInt(n.mode[0], 10) % 2 === 1; } },
     { id: "c5", label: "Disk və RAM yoxla (df -h)", test: function (st) { return st.usedCmds.indexOf("df") !== -1; } }
   ];
-
-  function createSession() {
-    return { fs: createInitialFs(), cwd: "/home/nadir", prevCwd: "/home/nadir", history: [], lastCmd: "", usedCmds: [] };
-  }
 
   function tokenize(s) {
     var out = [], cur = "", quote = null;
@@ -154,27 +285,143 @@
     var args = tokenize(rawStage);
     if (!args.length) return { out: "", err: "" };
     var cmd = args.shift();
+    if (st.aliases[cmd] && cmd !== "alias") {
+      var expanded = tokenize(st.aliases[cmd]);
+      cmd = expanded.shift();
+      args = expanded.concat(args);
+    }
     if (st.usedCmds.indexOf(cmd) === -1) st.usedCmds.push(cmd);
     var out = "", err = "";
 
-    if (cmd === "pwd") out = st.cwd + "\n";
-    else if (cmd === "whoami") out = "nadir\n";
-    else if (cmd === "hostname") out = "linux-lab\n";
+    if (INFO_ONLY_CMDS.indexOf(cmd) !== -1) {
+      out = "[Simulyator] '" + cmd + "' real Linux sistemində işləyər. Ətraflı sintaksis və nümunələr üçün #arayis bölməsinə bax.\n";
+    } else if (cmd === "pwd") out = st.cwd + "\n";
+    else if (cmd === "whoami") out = st.env.USER + "\n";
+    else if (cmd === "hostname") out = args.indexOf("-I") !== -1 ? "192.168.1.42\n" : "linux-lab\n";
     else if (cmd === "id") out = "uid=1000(nadir) gid=1000(nadir) groups=1000(nadir),27(sudo),999(docker)\n";
     else if (cmd === "uname") out = args.indexOf("-a") !== -1 ? "Linux linux-lab 6.8.0-generic x86_64 GNU/Linux\n" : "Linux\n";
-    else if (cmd === "date") out = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC\n";
-    else if (cmd === "uptime") out = " 22:30:00 up 14 days,  3:12,  1 user,  load average: 0.18, 0.22, 0.15\n";
+    else if (cmd === "date") {
+      var now = new Date();
+      var iso = now.toISOString();
+      if (args[0] === "+%F") out = iso.slice(0, 10) + "\n";
+      else if (args[0] === "+%H:%M") out = iso.slice(11, 16) + "\n";
+      else out = iso.replace("T", " ").slice(0, 19) + " UTC\n";
+    } else if (cmd === "cal") {
+      var dt = new Date(), y = dt.getFullYear(), mo = dt.getMonth();
+      var first = new Date(y, mo, 1).getDay();
+      var days = new Date(y, mo + 1, 0).getDate();
+      var names = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "İyun", "İyul", "Avqust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"];
+      var grid = names[mo] + " " + y + "\nBa Bə Ça Cə Ax Şə Br\n";
+      var offset = (first + 6) % 7;
+      var line = "   ".repeat(offset);
+      for (var day = 1; day <= days; day++) {
+        line += String(day).padStart(2) + " ";
+        if ((offset + day) % 7 === 0) { grid += line.trimEnd() + "\n"; line = ""; }
+      }
+      if (line.trim()) grid += line.trimEnd() + "\n";
+      out = grid;
+    } else if (cmd === "uptime") out = " 22:30:00 up 14 days,  3:12,  1 user,  load average: 0.18, 0.22, 0.15\n";
     else if (cmd === "df") out = "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        50G   14G   34G  29% /\ntmpfs           2.0G   12M  2.0G   1% /tmp\n";
     else if (cmd === "free") out = "               total        used        free      shared  buff/cache   available\nMem:           4.0Gi       1.1Gi       2.0Gi        32Mi       912Mi       2.7Gi\nSwap:          2.0Gi          0B       2.0Gi\n";
-    else if (cmd === "ps") out = "  PID TTY          TIME CMD\n    1 ?        00:00:04 systemd\n  412 ?        00:00:01 sshd\n  820 ?        00:00:09 nginx\n 1044 pts/0    00:00:00 bash\n";
-    else if (cmd === "env") out = "USER=nadir\nHOME=/home/nadir\nPWD=" + st.cwd + "\nSHELL=/bin/bash\nPATH=/usr/local/bin:/usr/bin:/bin\n";
-    else if (cmd === "history") out = st.history.map(function (c, i) { return "  " + (i + 1) + "  " + c; }).join("\n") + "\n";
-    else if (cmd === "help") out = "Dəstəklənən komandalar:\n" + KNOWN_CMDS.join(", ") + "\nPipe (|) və yönləndirmə (> , >>) işləyir. Ətraflı: man <komanda>\n";
-    else if (cmd === "man") {
+    else if (cmd === "lsblk") out = "NAME   MAJ:MIN RM SIZE RO TYPE MOUNTPOINTS\nsda      8:0    0  50G  0 disk\n└─sda1   8:1    0  50G  0 part /\n";
+    else if (cmd === "dmesg") out = "[    0.000000] Linux version 6.8.0-generic (simulyator)\n[    1.241200] EXT4-fs (sda1): mounted filesystem\n[    2.104512] eth0: link becomes ready\n[   14.882101] systemd[1]: Started nginx.service\n";
+    else if (cmd === "ip") out = "1: lo: <LOOPBACK,UP> mtu 65536\n    inet 127.0.0.1/8 scope host lo\n2: eth0: <BROADCAST,MULTICAST,UP> mtu 1500\n    inet 192.168.1.42/24 brd 192.168.1.255 scope global eth0\n";
+    else if (cmd === "ss") out = "Netid State   Local Address:Port   Peer Address:Port  Process\ntcp   LISTEN  0.0.0.0:22           0.0.0.0:*          users:((\"sshd\",pid=412))\ntcp   LISTEN  0.0.0.0:80           0.0.0.0:*          users:((\"nginx\",pid=820))\ntcp   LISTEN  0.0.0.0:443          0.0.0.0:*          users:((\"nginx\",pid=820))\n";
+    else if (cmd === "crontab") {
+      if (args.indexOf("-l") !== -1 || !args.length) out = "# dəq saat gün ay həftə  komanda\n0 3 * * * /home/nadir/backup.sh >> /var/log/backup.log 2>&1\n";
+      else if (args.indexOf("-e") !== -1) out = "[Simulyator] Real sistemdə crontab -e redaktoru açır. Nümunə: 0 3 * * * /home/nadir/backup.sh\n";
+      else err = "crontab: istifadə — crontab -l və ya crontab -e\n";
+    } else if (cmd === "systemctl") {
+      var act = args[0], svcName = args[1] || "nginx";
+      var svc = st.services[svcName];
+      if (!svc) err = "systemctl: Unit " + svcName + ".service tapılmadı (nginx, ssh, docker).\n";
+      else if (!act || act === "status") {
+        out = "● " + svcName + ".service - " + svc.desc + "\n   Loaded: loaded (" + (svc.enabled ? "enabled" : "disabled") + ")\n   Active: " + (svc.active ? "active (running)" : "inactive (dead)") + "\n";
+      } else if (act === "start") { svc.active = true; out = svcName + ".service başladı.\n"; }
+      else if (act === "stop") { svc.active = false; out = svcName + ".service dayandırıldı.\n"; }
+      else if (act === "restart" || act === "reload") { svc.active = true; out = svcName + ".service yenidən yükləndi (" + act + ").\n"; }
+      else if (act === "enable") { svc.enabled = true; if (args.indexOf("--now") !== -1) svc.active = true; out = svcName + ".service boot-da açılmağa ayarlandı.\n"; }
+      else if (act === "disable") { svc.enabled = false; out = svcName + ".service boot-dan çıxarıldı.\n"; }
+      else err = "systemctl: naməlum əməliyyat '" + act + "'.\n";
+    } else if (cmd === "journalctl") {
+      var jLogs = [
+        { u: "systemd", p: "info", t: "Dec 28 22:10:01 linux-lab systemd[1]: Started System Logging Service." },
+        { u: "ssh", p: "info", t: "Dec 28 22:12:04 linux-lab sshd[412]: Server listening on 0.0.0.0 port 22." },
+        { u: "nginx", p: "info", t: "Dec 28 22:15:11 linux-lab nginx[820]: Started nginx web server." },
+        { u: "nginx", p: "err", t: "Dec 28 22:21:44 linux-lab nginx[820]: [error] upstream timeout on :9000" },
+        { u: "docker", p: "err", t: "Dec 28 22:25:09 linux-lab dockerd[910]: container exited with code 137" }
+      ];
+      var uIdx = args.indexOf("-u"), pIdx = args.indexOf("-p"), nIdx = args.indexOf("-n");
+      if (uIdx !== -1 && args[uIdx + 1]) jLogs = jLogs.filter(function (l) { return l.u === args[uIdx + 1]; });
+      if (pIdx !== -1 && args[pIdx + 1] === "err") jLogs = jLogs.filter(function (l) { return l.p === "err"; });
+      if (nIdx !== -1 && args[nIdx + 1]) jLogs = jLogs.slice(-(Number(args[nIdx + 1]) || 10));
+      out = jLogs.length ? jLogs.map(function (l) { return l.t; }).join("\n") + "\n" : "-- No entries --\n";
+    } else if (cmd === "ps") {
+      if (args.indexOf("aux") !== -1) {
+        out = "USER       PID %CPU %MEM TIME     COMMAND\n" + st.procs.map(function (p) {
+          return p.user.padEnd(10) + " " + String(p.pid).padStart(3) + "  " + p.cpu + "  " + p.mem + " " + p.time + " " + p.cmd;
+        }).join("\n") + "\n";
+      } else {
+        out = "  PID TTY          TIME CMD\n" + st.procs.map(function (p) {
+          return String(p.pid).padStart(5) + " ?        " + p.time + " " + p.cmd;
+        }).join("\n") + "\n";
+      }
+    } else if (cmd === "pgrep") {
+      var showCmd = args.indexOf("-a") !== -1;
+      var qProc = (args.filter(function (a) { return a[0] !== "-"; })[0] || "").toLowerCase();
+      var hitsP = st.procs.filter(function (p) { return p.cmd.toLowerCase().indexOf(qProc) !== -1; });
+      out = hitsP.map(function (p) { return showCmd ? (p.pid + " " + p.cmd) : String(p.pid); }).join("\n") + (hitsP.length ? "\n" : "");
+    } else if (cmd === "top") {
+      out = "top - 22:30:00 up 14 days | Tasks: " + st.procs.length + " total | Mem: 4096M total, 1120M used\nPID   USER      %CPU %MEM  COMMAND\n" + st.procs.map(function (p) {
+        return String(p.pid).padEnd(5) + " " + p.user.padEnd(9) + " " + p.cpu.padEnd(4) + " " + p.mem.padEnd(5) + " " + p.cmd;
+      }).join("\n") + "\n[Simulyator: statik snapshot — real Linux-da 'q' ilə çıxılır]\n";
+    } else if (cmd === "kill") {
+      var pidArg = args.filter(function (a) { return /^\d+$/.test(a); })[0];
+      var pidNum = parseInt(pidArg, 10);
+      if (!pidArg) err = "kill: PID nömrəsi göstərilməlidir (məs: kill 820)\n";
+      else if (pidNum === 1) err = "kill: PID 1 (systemd) dayandırmaq bloklandı!\n";
+      else {
+        var beforeLen = st.procs.length;
+        st.procs = st.procs.filter(function (p) { return p.pid !== pidNum; });
+        if (st.procs.length === beforeLen) err = "kill: (" + pidNum + ") - Belə proses tapılmadı\n";
+        else out = "Proses dayandırıldı (PID " + pidNum + ").\n";
+      }
+    } else if (cmd === "env") {
+      out = Object.keys(st.env).map(function (k) { return k + "=" + st.env[k]; }).join("\n") + "\nPWD=" + st.cwd + "\n";
+    } else if (cmd === "export") {
+      if (!args.length) out = Object.keys(st.env).map(function (k) { return "export " + k + "=\"" + st.env[k] + "\""; }).join("\n") + "\n";
+      else args.forEach(function (pair) {
+        var eq = pair.indexOf("=");
+        if (eq > 0) st.env[pair.slice(0, eq)] = pair.slice(eq + 1);
+      });
+    } else if (cmd === "alias") {
+      if (!args.length) out = Object.keys(st.aliases).map(function (k) { return "alias " + k + "='" + st.aliases[k] + "'"; }).join("\n") + "\n";
+      else {
+        var aStr = args.join(" "), eqA = aStr.indexOf("=");
+        if (eqA > 0) st.aliases[aStr.slice(0, eqA).trim()] = aStr.slice(eqA + 1).trim().replace(/^['"]|['"]$/g, "");
+        else out = st.aliases[aStr] ? "alias " + aStr + "='" + st.aliases[aStr] + "'\n" : "alias: '" + aStr + "' tapılmadı\n";
+      }
+    } else if (cmd === "which") {
+      var wCmd = args[0] || "";
+      if (st.aliases[wCmd]) out = wCmd + ": aliased to '" + st.aliases[wCmd] + "'\n";
+      else if (KNOWN_CMDS.indexOf(wCmd) !== -1) out = "/usr/bin/" + wCmd + "\n";
+      else err = "which: '" + wCmd + "' $PATH daxilində tapılmadı\n";
+    } else if (cmd === "history") {
+      out = st.history.map(function (c, i) { return "  " + (i + 1) + "  " + c; }).join("\n") + "\n";
+    } else if (cmd === "help") {
+      out = [
+        "Fayl & Qovluq: ls, pwd, cd, mkdir, rmdir, touch, cp, mv, rm, ln, readlink, realpath, stat, file, tree, diff",
+        "Mətn & Pipe (|): echo (>/>>), cat, nl, less, head, tail, wc, grep, sed, awk, cut, sort, uniq, tr, tee, find",
+        "İcazə & Sistem: chmod, chown, chgrp, whoami, id, uname, hostname, date, cal, ps, pgrep, top, kill, df, free, lsblk, dmesg, uptime",
+        "Servis & Şəbəkə (simulyasiya): ss, ip, systemctl, journalctl, crontab",
+        "Mühit & Kömək: env, export, alias, which, history, man, clear, reset",
+        "Yalnız izah (real sistemdə işləyər): " + INFO_ONLY_CMDS.join(", ")
+      ].join("\n") + "\n";
+    } else if (cmd === "man") {
       var topic = args[0] || "";
       out = MAN[topic] ? MAN[topic] + "\n" : "Bu təlimat səhifəsi simulyatorda yoxdur: " + topic + "\n";
     } else if (cmd === "echo") {
-      out = args.join(" ").replace(/\$HOME/g, "/home/nadir").replace(/\$USER/g, "nadir").replace(/\$PWD/g, st.cwd).replace(/\$PATH/g, "/usr/local/bin:/usr/bin:/bin") + "\n";
+      out = expandEnv(st, args.join(" ")) + "\n";
     } else if (cmd === "cd") {
       var target = args[0] === "-" ? st.prevCwd : normPath(st.cwd, args[0] || "~");
       var dn = getNode(st.fs, target);
@@ -190,53 +437,144 @@
       var lp = normPath(st.cwd, pathArg || ".");
       var ln = getNode(st.fs, lp);
       if (!ln) err = "ls: '" + (pathArg || ".") + "' tapılmadı\n";
-      else if (ln.type === "file") out = (pathArg || lp.split("/").pop()) + "\n";
-      else {
+      else if (ln.type !== "dir") {
+        out = longFmt
+          ? modeToSym(ln.type, ln.mode) + "  " + (ln.owner || "nadir") + " " + (ln.group || "nadir") + "  " + String((ln.content || "").length).padStart(4) + "  " + lp.split("/").pop() + (ln.type === "symlink" ? " -> " + ln.target : "") + "\n"
+          : lp.split("/").pop() + "\n";
+      } else {
         var keys = Object.keys(ln.children).sort().filter(function (k) { return showAll || k[0] !== "."; });
         if (longFmt) {
           out = keys.map(function (k) {
             var ch = ln.children[k];
             var sz = ch.type === "dir" ? 4096 : (ch.content || "").length;
-            return modeToSym(ch.type, ch.mode) + "  nadir nadir  " + String(sz).padStart(4) + "  " + k + (ch.type === "dir" ? "/" : "");
+            var suffix = ch.type === "dir" ? "/" : (ch.type === "symlink" ? " -> " + ch.target : "");
+            return modeToSym(ch.type, ch.mode) + "  " + (ch.owner || "nadir") + " " + (ch.group || "nadir") + "  " + String(sz).padStart(4) + "  " + k + suffix;
           }).join("\n") + (keys.length ? "\n" : "");
         } else {
           out = keys.map(function (k) { return k + (ln.children[k].type === "dir" ? "/" : ""); }).join("  ") + (keys.length ? "\n" : "");
         }
       }
+    } else if (cmd === "tree") {
+      var lIdx = args.indexOf("-L"), maxD = lIdx !== -1 ? parseInt(args[lIdx + 1], 10) : null;
+      var tPath = args.filter(function (a, i) { return a[0] !== "-" && !(lIdx !== -1 && i === lIdx + 1); })[0] || ".";
+      var tn = getNode(st.fs, normPath(st.cwd, tPath));
+      if (!tn) err = "tree: '" + tPath + "' tapılmadı\n";
+      else {
+        var tOut = [];
+        renderTree(tn, normPath(st.cwd, tPath).split("/").pop() || "/", "", tOut, 0, maxD);
+        out = tOut.join("\n") + "\n";
+      }
     } else if (cmd === "mkdir") {
       var pFlag = args.indexOf("-p") !== -1;
-      var targets = args.filter(function (a) { return a !== "-p"; });
-      targets.forEach(function (t) {
+      args.filter(function (a) { return a !== "-p"; }).forEach(function (t) {
         var full = normPath(st.cwd, t);
         if (pFlag) {
           var segs = full.split("/").filter(Boolean), cur = st.fs;
-          segs.forEach(function (s) { if (!cur.children[s]) cur.children[s] = { type: "dir", mode: "755", children: {} }; cur = cur.children[s]; });
+          segs.forEach(function (s) { if (!cur.children[s]) cur.children[s] = { type: "dir", mode: "755", owner: "nadir", group: "nadir", children: {} }; cur = cur.children[s]; });
         } else {
           var pn = getParentAndName(st.fs, full);
           if (!pn || !pn.parent || pn.parent.type !== "dir") err += "mkdir: '" + t + "' yaradıla bilmədi (-p sına)\n";
           else if (pn.parent.children[pn.name]) err += "mkdir: '" + t + "' artıq mövcuddur\n";
-          else pn.parent.children[pn.name] = { type: "dir", mode: "755", children: {} };
+          else pn.parent.children[pn.name] = { type: "dir", mode: "755", owner: "nadir", group: "nadir", children: {} };
         }
+      });
+    } else if (cmd === "rmdir") {
+      args.forEach(function (t) {
+        var full = normPath(st.cwd, t);
+        var pn = getParentAndName(st.fs, full);
+        if (!pn || !pn.parent || !pn.parent.children[pn.name]) err += "rmdir: '" + t + "' tapılmadı\n";
+        else if (pn.parent.children[pn.name].type !== "dir") err += "rmdir: '" + t + "' qovluq deyil\n";
+        else if (Object.keys(pn.parent.children[pn.name].children).length) err += "rmdir: '" + t + "' boş deyil\n";
+        else delete pn.parent.children[pn.name];
       });
     } else if (cmd === "touch") {
       args.forEach(function (t) {
         var pn = getParentAndName(st.fs, normPath(st.cwd, t));
         if (!pn || !pn.parent || pn.parent.type !== "dir") err += "touch: '" + t + "' yaradıla bilmədi\n";
-        else if (!pn.parent.children[pn.name]) pn.parent.children[pn.name] = { type: "file", mode: "644", content: "" };
+        else if (!pn.parent.children[pn.name]) pn.parent.children[pn.name] = { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "" };
       });
-    } else if (cmd === "cat") {
-      if (!args.length && stdin !== null) out = stdin;
-      else args.forEach(function (t) {
-        if (t === "-n") return;
-        var fn = getNode(st.fs, normPath(st.cwd, t));
-        if (!fn) err += "cat: " + t + ": Fayl tapılmadı\n";
-        else if (fn.type === "dir") err += "cat: " + t + ": Bu qovluqdur\n";
+    } else if (cmd === "ln") {
+      if (args.indexOf("-s") === -1 || args.length < 3) err = "ln: istifadə — ln -s <hədəf> <link>\n";
+      else {
+        var posL = args.filter(function (a) { return a !== "-s"; });
+        var lParent = getParentAndName(st.fs, normPath(st.cwd, posL[1]));
+        if (!lParent || !lParent.parent || lParent.parent.type !== "dir") err = "ln: link yolu tapılmadı\n";
+        else lParent.parent.children[lParent.name] = { type: "symlink", mode: "777", owner: "nadir", group: "nadir", target: posL[0] };
+      }
+    } else if (cmd === "readlink") {
+      var rl = getNode(st.fs, normPath(st.cwd, args[0] || ""));
+      if (!rl || rl.type !== "symlink") err = "readlink: simvolik link deyil və ya tapılmadı\n";
+      else out = rl.target + "\n";
+    } else if (cmd === "realpath") {
+      var rpArg = normPath(st.cwd, args[0] || ".");
+      var rNode = getNode(st.fs, rpArg);
+      out = (rNode && rNode.type === "symlink" ? normPath(st.cwd, rNode.target) : rpArg) + "\n";
+    } else if (cmd === "basename") {
+      var bp = (args[0] || "").replace(/\/+$/, "").split("/").pop() || "/";
+      if (args[1] && bp.endsWith(args[1])) bp = bp.slice(0, -args[1].length);
+      out = bp + "\n";
+    } else if (cmd === "dirname") {
+      var dIn = (args[0] || "").replace(/\/+$/, "");
+      var idxSl = dIn.lastIndexOf("/");
+      out = (idxSl === -1 ? "." : (idxSl === 0 ? "/" : dIn.slice(0, idxSl))) + "\n";
+    } else if (cmd === "stat") {
+      var cIdx = args.indexOf("-c");
+      var stFile = args.filter(function (a, i) { return a[0] !== "-" && !(cIdx !== -1 && i === cIdx + 1); })[0] || "";
+      var stNode = getNode(st.fs, normPath(st.cwd, stFile));
+      if (!stNode) err = "stat: '" + stFile + "' tapılmadı\n";
+      else if (cIdx !== -1 && args[cIdx + 1] === "%a") out = stNode.mode + "\n";
+      else out = "  File: " + stFile + "\n  Type: " + stNode.type + "  Size: " + (stNode.type === "dir" ? 4096 : (stNode.content || "").length) + "\nAccess: (0" + stNode.mode + "/" + modeToSym(stNode.type, stNode.mode) + ")  Uid: (" + (stNode.owner || "nadir") + ")  Gid: (" + (stNode.group || "nadir") + ")\n";
+    } else if (cmd === "file") {
+      var fNode = getNode(st.fs, normPath(st.cwd, args[0] || ""));
+      if (!fNode) err = "file: '" + (args[0] || "") + "' tapılmadı\n";
+      else if (fNode.type === "dir") out = args[0] + ": directory\n";
+      else if (fNode.type === "symlink") out = args[0] + ": symbolic link to " + fNode.target + "\n";
+      else if ((fNode.content || "").indexOf("#!/bin/bash") === 0) out = args[0] + ": Bourne-Again shell script, ASCII text executable\n";
+      else out = args[0] + ": Unicode text, UTF-8 text\n";
+    } else if (cmd === "diff") {
+      var dPos = args.filter(function (a) { return a[0] !== "-"; });
+      if (dPos.length < 2) err = "diff: iki fayl göstərilməlidir\n";
+      else {
+        var f1 = getNode(st.fs, normPath(st.cwd, dPos[0]));
+        var f2 = getNode(st.fs, normPath(st.cwd, dPos[1]));
+        if (!f1 || !f2 || f1.type !== "file" || f2.type !== "file") err = "diff: fayl tapılmadı\n";
         else {
-          var c = fn.content || "";
-          if (args.indexOf("-n") !== -1) c = c.replace(/\n$/, "").split("\n").map(function (l, i) { return "  " + (i + 1) + "  " + l; }).join("\n") + "\n";
-          out += c;
+          var l1 = (f1.content || "").replace(/\n$/, "").split("\n");
+          var l2 = (f2.content || "").replace(/\n$/, "").split("\n");
+          var diffs = [];
+          var maxL = Math.max(l1.length, l2.length);
+          for (var di = 0; di < maxL; di++) {
+            if (l1[di] !== l2[di]) {
+              if (l1[di] !== undefined) diffs.push("- " + l1[di]);
+              if (l2[di] !== undefined) diffs.push("+ " + l2[di]);
+            }
+          }
+          out = diffs.length ? "--- " + dPos[0] + "\n+++ " + dPos[1] + "\n" + diffs.join("\n") + "\n" : "";
         }
-      });
+      }
+    } else if (cmd === "tee") {
+      var appTee = args.indexOf("-a") !== -1;
+      var tFile = args.filter(function (a) { return a[0] !== "-"; })[0];
+      var tData = stdin || "";
+      if (tFile) {
+        var tp = getParentAndName(st.fs, normPath(st.cwd, tFile));
+        if (!tp || !tp.parent || tp.parent.type !== "dir") err = "tee: yol tapılmadı\n";
+        else {
+          if (!tp.parent.children[tp.name] || !appTee) tp.parent.children[tp.name] = { type: "file", mode: "644", owner: "nadir", group: "nadir", content: tData };
+          else tp.parent.children[tp.name].content += tData;
+        }
+      }
+      out = tData;
+    } else if (cmd === "cat" || cmd === "nl" || cmd === "less") {
+      var showN = cmd === "nl" || args.indexOf("-n") !== -1;
+      var srcObj = readInputOrFile(st, args, stdin, cmd);
+      if (srcObj.err) err = srcObj.err;
+      else {
+        var cText = srcObj.text;
+        if (showN && cText) cText = cText.replace(/\n$/, "").split("\n").map(function (l, i) { return "  " + (i + 1) + "\t" + l; }).join("\n") + "\n";
+        if (cmd === "less") cText += "[Simulyator: real Linux-da Space/b ilə səhifələ, 'q' ilə çıx]\n";
+        out = cText;
+      }
     } else if (cmd === "cp" || cmd === "mv") {
       var rec = args.indexOf("-r") !== -1 || args.indexOf("-R") !== -1;
       var pos = args.filter(function (a) { return a[0] !== "-"; });
@@ -279,14 +617,28 @@
         else if (modeArg === "+x") { var d = parseInt(fn2.mode[0], 10); fn2.mode = String(d | 1) + fn2.mode.slice(1); out = "İcra icazəsi verildi (" + fn2.mode + ")\n"; }
         else err = "chmod: dəstəklənən nümunələr: 755, 644, 600, +x\n";
       }
+    } else if (cmd === "chown" || cmd === "chgrp") {
+      var recO = args.indexOf("-R") !== -1;
+      var oPos = args.filter(function (a) { return a[0] !== "-"; });
+      if (oPos.length < 2) err = cmd + ": istifadə — " + cmd + " <sahib/qrup> <fayl>\n";
+      else {
+        var oNode = getNode(st.fs, normPath(st.cwd, oPos[1]));
+        if (!oNode) err = cmd + ": '" + oPos[1] + "' tapılmadı\n";
+        else {
+          var ow = cmd === "chown" ? oPos[0].split(":")[0] : null;
+          var gr = cmd === "chgrp" ? oPos[0] : (oPos[0].indexOf(":") !== -1 ? oPos[0].split(":")[1] : null);
+          if (recO) setOwnerRecursive(oNode, ow, gr);
+          else { if (ow) oNode.owner = ow; if (gr) oNode.group = gr; }
+          out = "Sahiblik yeniləndi: " + (oNode.owner || "nadir") + ":" + (oNode.group || "nadir") + "\n";
+        }
+      }
     } else if (cmd === "grep") {
-      var icase = false, showNum = false, posG = [];
+      var icase = false, showNum = false, invert = false, posG = [];
       args.forEach(function (a) {
-        if (a[0] === "-") { if (a.indexOf("i") !== -1) icase = true; if (a.indexOf("n") !== -1) showNum = true; }
+        if (a[0] === "-") { if (a.indexOf("i") !== -1) icase = true; if (a.indexOf("n") !== -1) showNum = true; if (a.indexOf("v") !== -1) invert = true; }
         else posG.push(a);
       });
-      var pat = posG[0] || "";
-      var srcText = "";
+      var pat = posG[0] || "", srcText = "";
       if (posG[1]) {
         var gn = getNode(st.fs, normPath(st.cwd, posG[1]));
         if (!gn || gn.type !== "file") err = "grep: '" + posG[1] + "' tapılmadı\n";
@@ -294,24 +646,128 @@
       } else srcText = stdin || "";
       if (!err) {
         var needle = icase ? pat.toLowerCase() : pat;
-        var hits = srcText.split("\n").map(function (ln, idx) {
+        var hits = srcText.replace(/\n$/, "").split("\n").map(function (ln, idx) {
           var hay = icase ? ln.toLowerCase() : ln;
-          if (ln && hay.indexOf(needle) !== -1) return (showNum ? (idx + 1) + ":" : "") + ln;
+          var matched = hay.indexOf(needle) !== -1;
+          if (ln && (invert ? !matched : matched)) return (showNum ? (idx + 1) + ":" : "") + ln;
           return null;
         }).filter(Boolean);
         out = hits.length ? hits.join("\n") + "\n" : "";
       }
+    } else if (cmd === "sed") {
+      var sNoPrint = args.indexOf("-n") !== -1;
+      var sPos = args.filter(function (a) { return a !== "-n"; });
+      var script = sPos[0] || "";
+      var sSrc = readInputOrFile(st, sPos.slice(1), stdin, "sed");
+      if (sSrc.err) err = sSrc.err;
+      else {
+        var sLines = sSrc.text.replace(/\n$/, "").split("\n");
+        var mSub = script.match(/^s(.)(.*?)\1(.*?)\1(g?)$/);
+        var mRange = script.match(/^(\d+)(?:,(\d+))?p$/);
+        if (mSub) {
+          var flags = mSub[4] === "g" ? "g" : "";
+          var reSub = new RegExp(mSub[2].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), flags);
+          out = sLines.map(function (l) { return l.replace(reSub, mSub[3]); }).join("\n") + "\n";
+        } else if (mRange && sNoPrint) {
+          var r0 = parseInt(mRange[1], 10) - 1, r1 = mRange[2] ? parseInt(mRange[2], 10) : r0 + 1;
+          out = sLines.slice(r0, r1).join("\n") + "\n";
+        } else err = "sed: nümunə — sed 's/ERROR/XƏTA/g' app.log və ya sed -n '1,3p' app.log\n";
+      }
+    } else if (cmd === "awk") {
+      var delim = null, aPos = [];
+      for (var ai = 0; ai < args.length; ai++) {
+        if (args[ai].indexOf("-F") === 0) {
+          delim = args[ai].length > 2 ? args[ai].slice(2) : (args[++ai] || " ");
+        } else aPos.push(args[ai]);
+      }
+      var aProg = aPos[0] || "";
+      var aSrc = readInputOrFile(st, aPos.slice(1), stdin, "awk");
+      if (aSrc.err) err = aSrc.err;
+      else {
+        var mPr = aProg.match(/\{\s*print\s+([^}]+)\}/);
+        if (!mPr) err = "awk: nümunə — awk '{print $1, $3}' app.log\n";
+        else {
+          var fields = mPr[1].split(",").map(function (x) { return x.trim(); });
+          var aLines = aSrc.text.replace(/\n$/, "").split("\n");
+          out = aLines.map(function (ln) {
+            var cols = delim ? ln.split(delim) : ln.trim().split(/\s+/);
+            return fields.map(function (f) {
+              if (f === "$0") return ln;
+              var fm = f.match(/^\$(\d+)$/);
+              return fm ? (cols[parseInt(fm[1], 10) - 1] || "") : f.replace(/^['"]|['"]$/g, "");
+            }).join(" ");
+          }).join("\n") + "\n";
+        }
+      }
+    } else if (cmd === "cut") {
+      var cDelim = "\t", fSpec = null, cSpec = null, cFiles = [];
+      for (var ci = 0; ci < args.length; ci++) {
+        if (args[ci].indexOf("-d") === 0) cDelim = args[ci].length > 2 ? args[ci].slice(2) : (args[++ci] || "\t");
+        else if (args[ci].indexOf("-f") === 0) fSpec = args[ci].length > 2 ? args[ci].slice(2) : (args[++ci] || "");
+        else if (args[ci].indexOf("-c") === 0) cSpec = args[ci].length > 2 ? args[ci].slice(2) : (args[++ci] || "");
+        else cFiles.push(args[ci]);
+      }
+      var cuSrc = readInputOrFile(st, cFiles, stdin, "cut");
+      if (cuSrc.err) err = cuSrc.err;
+      else {
+        var cuLines = cuSrc.text.replace(/\n$/, "").split("\n");
+        if (fSpec) {
+          var fIdx = parseRanges(fSpec);
+          out = cuLines.map(function (ln) {
+            var parts = ln.split(cDelim);
+            return fIdx.map(function (idx1) { return parts[idx1 - 1] || ""; }).join(cDelim);
+          }).join("\n") + "\n";
+        } else if (cSpec) {
+          var cm = cSpec.match(/^(\d+)-(\d+)$/);
+          var c0 = cm ? parseInt(cm[1], 10) - 1 : 0, c1 = cm ? parseInt(cm[2], 10) : 10;
+          out = cuLines.map(function (ln) { return ln.slice(c0, c1); }).join("\n") + "\n";
+        } else err = "cut: -f və ya -c göstərilməlidir\n";
+      }
+    } else if (cmd === "sort") {
+      var soSrc = readInputOrFile(st, args, stdin, "sort");
+      if (soSrc.err) err = soSrc.err;
+      else {
+        var soLines = soSrc.text ? soSrc.text.replace(/\n$/, "").split("\n") : [];
+        if (args.indexOf("-n") !== -1) soLines.sort(function (a, b) { return (parseFloat(a) || 0) - (parseFloat(b) || 0); });
+        else soLines.sort();
+        if (args.indexOf("-r") !== -1) soLines.reverse();
+        if (args.indexOf("-u") !== -1) soLines = soLines.filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+        out = soLines.join("\n") + (soLines.length ? "\n" : "");
+      }
+    } else if (cmd === "uniq") {
+      var uCount = args.indexOf("-c") !== -1, uDup = args.indexOf("-d") !== -1;
+      var uSrc = readInputOrFile(st, args, stdin, "uniq");
+      if (uSrc.err) err = uSrc.err;
+      else {
+        var uLines = uSrc.text ? uSrc.text.replace(/\n$/, "").split("\n") : [];
+        var uRes = [];
+        for (var ui = 0; ui < uLines.length; ui++) {
+          var cnt = 1;
+          while (ui + 1 < uLines.length && uLines[ui + 1] === uLines[ui]) { cnt++; ui++; }
+          if (uDup && cnt < 2) continue;
+          uRes.push(uCount ? (String(cnt).padStart(4) + " " + uLines[ui]) : uLines[ui]);
+        }
+        out = uRes.join("\n") + (uRes.length ? "\n" : "");
+      }
+    } else if (cmd === "tr") {
+      var tIn = stdin || "";
+      if (args[0] === "-d" && args[1]) {
+        var delSet = expandCharRange(args[1]);
+        out = tIn.split("").filter(function (ch) { return delSet.indexOf(ch) === -1; }).join("");
+      } else if (args[0] === "-s" && args[1]) {
+        var sq = args[1][0];
+        out = tIn.replace(new RegExp(sq.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "+", "g"), sq);
+      } else if (args.length >= 2) {
+        var fromS = expandCharRange(args[0]), toS = expandCharRange(args[1]);
+        out = tIn.split("").map(function (ch) {
+          var fi = fromS.indexOf(ch);
+          return fi !== -1 ? (toS[fi] || toS[toS.length - 1] || ch) : ch;
+        }).join("");
+      } else err = "tr: istifadə — echo 'salam' | tr 'a-z' 'A-Z'\n";
     } else if (cmd === "wc") {
-      var wcText = stdin || "";
-      if (args.length && args[args.length - 1][0] !== "-") {
-        var wn = getNode(st.fs, normPath(st.cwd, args[args.length - 1]));
-        if (!wn || wn.type !== "file") err = "wc: fayl tapılmadı\n";
-        else wcText = wn.content;
-      }
-      if (!err) {
-        var linesCount = wcText ? wcText.replace(/\n$/, "").split("\n").length : 0;
-        out = linesCount + "\n";
-      }
+      var wcObj = readInputOrFile(st, args, stdin, "wc");
+      if (wcObj.err) err = wcObj.err;
+      else out = (wcObj.text ? wcObj.text.replace(/\n$/, "").split("\n").length : 0) + "\n";
     } else if (cmd === "head" || cmd === "tail") {
       var n = 10, fArg = null;
       for (var k = 0; k < args.length; k++) {
@@ -348,7 +804,7 @@
       var rp = getParentAndName(st.fs, normPath(st.cwd, redirFile));
       if (!rp || !rp.parent || rp.parent.type !== "dir") err = redirFile + ": yol tapılmadı\n";
       else {
-        if (!rp.parent.children[rp.name] || redir === ">") rp.parent.children[rp.name] = { type: "file", mode: "644", content: out };
+        if (!rp.parent.children[rp.name] || redir === ">") rp.parent.children[rp.name] = { type: "file", mode: "644", owner: "nadir", group: "nadir", content: out };
         else rp.parent.children[rp.name].content += out;
         out = "";
       }
@@ -380,11 +836,11 @@
 
     var note = document.createElement("div"); note.className = "callout callout--note section-block";
     var np = document.createElement("p"); np.className = "callout__body";
-    np.textContent = "Bu yaddaşdaxili (brauzer) Linux simulyatorudur — real əməliyyat sisteminə təsir etmir. ls, cd, mkdir, touch, echo (>/>>), cat, grep, pipe (|), find, wc, chmod, df, free, ps, uname və man dəstəklənir.";
+    np.textContent = "Yaddaşdaxili (brauzer) Linux simulyatoru — real sistemə təsir etmir. " + SIM_CMDS.length + " komanda interaktiv işləyir (sed, awk, cut, sort, uniq, tr, tree, ln, systemctl, journalctl, ss, crontab daxil); real şəbəkə/paket komandaları izah verir.";
     note.appendChild(np); host.appendChild(note);
 
     var chips = document.createElement("div"); chips.className = "chip-bar"; chips.style.marginBottom = "12px";
-    ["ls -la", "mkdir layihe", "echo Salam >> qeyd.txt", "cat app.log | grep -i error | wc -l", "chmod +x deploy.sh", "df -h", "help", "reset"].forEach(function (cmdTxt) {
+    ["ls -la", "tree", "cat app.log | grep -i error | wc -l", "sed 's/ERROR/XƏTA/g' app.log", "awk '{print $2, $3}' app.log", "ss -tulnp", "systemctl status nginx", "help", "reset"].forEach(function (cmdTxt) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = cmdTxt;
       b.addEventListener("click", function () { input.value = cmdTxt; submit(); });
       chips.appendChild(b);
@@ -397,7 +853,7 @@
     var chrome = document.createElement("div"); chrome.className = "preview-chrome";
     var dots = document.createElement("div"); dots.className = "window-dots"; dots.setAttribute("aria-hidden", "true");
     dots.appendChild(document.createElement("span")); dots.appendChild(document.createElement("span")); dots.appendChild(document.createElement("span"));
-    var cTitle = document.createElement("span"); cTitle.className = "xs mono"; cTitle.textContent = "bash — simulyator";
+    var cTitle = document.createElement("span"); cTitle.className = "xs mono"; cTitle.textContent = "bash — simulyator (" + SIM_CMDS.length + " komanda)";
     chrome.appendChild(dots); chrome.appendChild(cTitle);
 
     var screen = document.createElement("div"); screen.className = "term-screen";
@@ -405,7 +861,7 @@
     var row = document.createElement("form"); row.className = "term-input-row";
     var promptEl = document.createElement("span"); promptEl.className = "term-prompt";
     var input = document.createElement("input"); input.type = "text"; input.className = "term-input";
-    input.placeholder = "Komanda yaz (məs: ls -la)"; input.setAttribute("aria-label", "Linux terminal girişi");
+    input.placeholder = "Komanda yaz (məs: tree, sed, ss -tulnp)"; input.setAttribute("aria-label", "Linux terminal girişi");
     input.setAttribute("autocomplete", "off"); input.setAttribute("spellcheck", "false");
     row.appendChild(promptEl); row.appendChild(input);
     screen.appendChild(log); screen.appendChild(row);
@@ -437,7 +893,7 @@
     function updateSide() {
       promptEl.textContent = "nadir@linux:" + st.cwd.replace("/home/nadir", "~") + "$";
       var lines = [];
-      renderTree(getNode(st.fs, "/home/nadir"), "nadir", "", lines);
+      renderTree(getNode(st.fs, "/home/nadir"), "nadir", "", lines, 0, null);
       treeEl.textContent = lines.join("\n");
       chList.textContent = "";
       var saved = LG.progress ? LG.progress.getState().challenges : [];
@@ -488,5 +944,5 @@
     updateSide();
   }
 
-  LG.terminal = { createSession: createSession, runCommand: runCommand, mountTerminal: mountTerminal };
+  LG.terminal = { createSession: createSession, runCommand: runCommand, mountTerminal: mountTerminal, SIM_CMDS: SIM_CMDS, INFO_ONLY_CMDS: INFO_ONLY_CMDS };
 })();

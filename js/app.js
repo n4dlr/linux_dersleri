@@ -467,7 +467,7 @@
     var box = document.getElementById("toc-sheet-links");
     if (!box) return;
     box.textContent = "";
-    [["#home", "Ana səhifə"], ["#terminal", "Virtual Terminal"], ["#aletler", "chmod Kalkulyatoru"], ["#arayis", "Komanda Arayışı (72)"], ["#irelileyis", "İrəliləyiş"]].forEach(function (it) {
+    [["#home", "Ana səhifə"], ["#terminal", "Virtual Terminal"], ["#aletler", "chmod Kalkulyatoru"], ["#arayis", "Komanda Arayışı (" + (LG.refs || []).length + ")"], ["#irelileyis", "İrəliləyiş"]].forEach(function (it) {
       var a = el("a", { href: it[0], class: "btn btn--secondary btn--block", style: "justify-content:flex-start;" }, it[1]);
       a.addEventListener("click", closeOverlay);
       box.appendChild(a);

@@ -2,10 +2,10 @@
   <img src="assets/hero-linux.svg" alt="Linux interaktiv terminal pəncərəsi illüstrasiyası" width="320">
 
   <h1>🐧 Linux Zero to Hero — İnteraktiv Dərslik</h1>
-  <p><strong>Sıfırdan başlayanlar üçün Azərbaycan dilində tam oflayn (<code>file://</code>) interaktiv Linux dərsliyi: virtual terminal, canlı fayl sistemi ağacı, <code>chmod</code> kalkulyatoru, 32 dərs, 160 test və 72 komanda arayışı.</strong></p>
+  <p><strong>Sıfırdan başlayanlar üçün Azərbaycan dilində tam oflayn (<code>file://</code>) interaktiv Linux dərsliyi: virtual terminal, canlı fayl sistemi ağacı, <code>chmod</code> kalkulyatoru, 32 dərs, 171 test və 100 komanda arayışı.</strong></p>
 
   <p>
-    <strong>8 bölmə</strong> · <strong>32 dərs</strong> · <strong>160 qarışdırılan test</strong> · <strong>72 komanda arayışı</strong> · <strong>Virtual Terminal</strong> · <strong>chmod Kalkulyatoru</strong>
+    <strong>8 bölmə</strong> · <strong>32 dərs</strong> · <strong>171 qarışdırılan test</strong> · <strong>100 komanda arayışı</strong> · <strong>Virtual Terminal (66 simulyasiya)</strong> · <strong>chmod Kalkulyatoru</strong>
   </p>
 
   <p>
@@ -17,7 +17,7 @@
 
 ## ✨ Niyə daha interaktivdir?
 
-- **Virtual Linux Terminalı (`#terminal`):** Brauzerdaxili yaddaşda işləyən POSIX-tipli fayl sistemi (`ls`, `cd`, `pwd`, `mkdir`, `touch`, `cat`, `echo` `>` / `>>`, `cp`, `mv`, `rm`, `grep`, `find`, `head`, `tail`, `wc`, `chmod`, `ps`, `df`, `free`, `uptime`, `uname`, `man`, `|`, `Tab` tamamlama, `↑/↓` tarixçə).
+- **Virtual Linux Terminalı (`#terminal`):** Brauzerdaxili yaddaşda işləyən POSIX-tipli fayl sistemi — **66 interaktiv komanda** (`ls`, `cd`, `pwd`, `mkdir`, `rmdir`, `touch`, `cat`, `nl`, `less`, `echo` `>`/`>>`, `cp`, `mv`, `rm`, `ln -s`, `readlink`, `realpath`, `stat`, `file`, `tree`, `diff`, `tee`, `grep`, `sed`, `awk`, `cut`, `sort`, `uniq`, `tr`, `find`, `head`, `tail`, `wc`, `basename`, `dirname`, `chmod`, `chown`, `chgrp`, `ps`, `pgrep`, `top`, `kill`, `df`, `free`, `lsblk`, `dmesg`, `uptime`, `cal`, `env`, `export`, `alias`, `which`, `ss`, `ip a`, `systemctl`, `journalctl`, `crontab`, `man`, `|`, `Tab`, `↑/↓`) + **18 izah rejimi komandası** (`ssh`, `scp`, `apt`, `dnf`, `pacman`, `ping`, `curl`, `wget`, `dig` və s.).
 - **Canlı Fayl Sistemi Ağacı:** Hər komandadan sonra `~` qovluğunun strukturu və icazələri real vaxtda yenilənir.
 - **5 Avtomatik Terminal Tapşırığı:** Doğru komandanı yazdıqda tapşırıq avtomatik yaşıl işarələnir və `localStorage`-da saxlanır.
 - **İnteraktiv `chmod` Kalkulyatoru (`#aletler` və Dərs 14):** `Owner / Group / Other × r / w / x` düymələrinə toxun, oktal (`755`) və simvolik (`rwxr-xr-x`) kodu canlı gör və kopyala.
@@ -46,7 +46,7 @@ pie showData
     "Core (Dərs 1–12)" : 12
     "Sistem & Şəbəkə (Dərs 13–24)" : 12
     "Bash & Admin Pro (Dərs 25–32)" : 8
-    "Arayış Komandaları (72)" : 72
+    "Arayış Komandaları (100)" : 100
 ```
 
 ## 🔍 Server diaqnostika axını (Dərs 32)

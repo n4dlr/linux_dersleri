@@ -228,4 +228,19 @@ window.LinuxGuide = window.LinuxGuide || { sections: [], lessons: [], quizzes: {
     q("Son boot xətaları üçün?", ["journalctl -p err", "uptime", "whoami", "touch"], 0, "Xəta mesajını dəqiq göstərir."),
     q("Diskin 100% dolmasını təsdiqləyən əmr?", ["df -h", "free -h", "uname -a", "id"], 0, "Sonra du -sh * ilə böyük qovluğu tap.")
   ];
+
+  /* Yeni komandalar üçün əlavə suallar */
+  Q[7].push(q("Simvolik link (symlink) yaratmaq üçün ln flag-ı?", ["-s", "-h", "-r", "-l"], 0, "ln -s hədəf link."));
+  Q[8].push(q("İki fayl arasındakı fərqi unified formatda göstərən əmr?", ["diff -u", "cmp -a", "cat -d", "wc -d"], 0, "+ və - sətirləri ilə fərqi göstərir."));
+  Q[9].push(q("Çıxışı eyni anda həm ekrana, həm fayla yazan əmr?", ["tee", "cut", "tr", "nl"], 0, "tee -a mövcud faylın sonuna əlavə edir."));
+  Q[10].push(
+    q("uniq-dən əvvəl niyə adətən sort işlədilir?", ["uniq yalnız ardıcıl təkrarları tutur", "uniq faylı silir", "sort icazə verir", "uniq yalnız rəqəm alır"], 0, "Ardıcıl olmayan təkrarları sort birləşdirir."),
+    q("Kiçik hərfləri böyüyə çevirən tr nümunəsi?", ["tr 'a-z' 'A-Z'", "tr -r 'a-z'", "tr +upper", "tr -c 'A-Z'"], 0, "Giriş axınındakı simvolları əvəz edir.")
+  );
+  Q[11].push(q("sed-də bir sətirdəki bütün uyğunluqları əvəz edən bayraq?", ["g", "p", "n", "d"], 0, "s/kohne/yeni/g (global)."));
+  Q[14].push(q("stat çıxışında Access sahəsi nəyi göstərir?", ["Oktal və simvolik icazəni", "CPU yüklənməsini", "IP ünvanını", "Kernel versiyasını"], 0, "stat -c '%a %n' yalnız oktalı verir."));
+  Q[15].push(q("Faylın yalnız qrupunu dəyişən komanda?", ["chgrp", "chmod", "cat", "ln"], 0, "chgrp qrup fayl."));
+  Q[17].push(q("Proses adına görə PID nömrəsini tapan komanda?", ["pgrep", "pwd", "df", "tar"], 0, "pgrep -a proses adını da göstərir."));
+  Q[20].push(q("Disk və bölmələri ağac şəklində göstərən əmr?", ["lsblk", "free", "ps", "whoami"], 0, "Block devices siyahısı."));
+  Q[28].push(q("Komandanın $PATH üzrə tam yolunu göstərən əmr?", ["which", "where-all", "cat", "echo"], 0, "which grep → /usr/bin/grep."));
 })();

@@ -81,6 +81,36 @@ window.LinuxGuide = window.LinuxGuide || { sections: [], lessons: [], quizzes: {
     r("journalctl -p err", "pro", "Yalnız xəta səviyyəli loqları süzür.", "journalctl -p err --since today", 29),
     r("tmux new -s", "pro", "Adlı qalıcı terminal sessiyası açır.", "tmux new -s deploy", 30),
     r("nohup ... &", "pro", "Çıxışdan sonra da işləyən arxa plan işi.", "nohup ./run.sh > out.log 2>&1 &", 30),
-    r("uptime", "pro", "İşləmə müddəti və load average.", "uptime", 32)
+    r("uptime", "pro", "İşləmə müddəti və load average.", "uptime", 32),
+
+    /* Genişləndirilmiş əmrlər (Core, Sys, Pro) */
+    r("sed", "core", "Axın/faylda şablon üzrə mətn əvəzləyir.", "sed 's/ERROR/XƏTA/g' app.log", 11),
+    r("awk", "core", "Sətirləri sütunlara bölüb məlumat çıxarır.", "awk '{print $1, $3}' app.log", 10),
+    r("cut", "core", "Sütun və ya simvol aralığını kəsir.", "cut -d' ' -f1,3 app.log", 10),
+    r("sort", "core", "Sətirləri əlifba və ya rəqəm sırası ilə düzür.", "sort -nr app.log", 10),
+    r("uniq -c", "core", "Ardıcıl təkrarlanan sətirləri sayır.", "sort app.log | uniq -c", 10),
+    r("tr", "core", "Simvolları çevirir və ya silir.", "echo 'salam' | tr 'a-z' 'A-Z'", 10),
+    r("diff", "core", "İki fayl arasındakı fərqləri göstərir.", "diff -u qeyd.txt yeni.txt", 8),
+    r("tee", "core", "Çıxışı həm ekrana, həm fayla yazır.", "echo 'INFO ok' | tee -a app.log", 9),
+    r("ln -s", "core", "Simvolik link (symlink) yaradır.", "ln -s app.log son.log", 7),
+    r("readlink", "core", "Simvolik linkin hədəfini göstərir.", "readlink son.log", 7),
+    r("realpath", "core", "Nisbi yolu tam mütləq yola çevirir.", "realpath ./app.log", 5),
+    r("rmdir", "core", "Yalnız boş qovluğu silir.", "rmdir bosh-qovluq", 6),
+    r("nl", "core", "Hər sətrə nömrə əlavə edir.", "nl app.log", 8),
+    r("file", "core", "Faylın məzmununa görə növünü təyin edir.", "file deploy.sh", 8),
+    r("tree", "core", "Qovluq strukturunu ağac kimi göstərir.", "tree -L 2", 3),
+    r("cal", "core", "Cari ayın təqvimini göstərir.", "cal", 2),
+    r("stat", "sys", "Faylın dəqiq metadata və icazəsini göstərir.", "stat deploy.sh", 14),
+    r("chgrp", "sys", "Faylın yalnız qrupunu dəyişir.", "chgrp www-data app.log", 15),
+    r("pgrep", "sys", "Proses adına görə PID nömrəsini tapır.", "pgrep -a nginx", 17),
+    r("lsblk", "sys", "Disk və bölmələri ağac şəklində göstərir.", "lsblk", 20),
+    r("basename", "pro", "Tam yoldan yalnız fayl adını çıxarır.", "basename /var/log/syslog", 25),
+    r("dirname", "pro", "Tam yoldan yalnız qovluq yolunu çıxarır.", "dirname /var/log/syslog", 25),
+    r("alias", "pro", "Uzun komanda üçün qısa ləqəb yaradır.", "alias ll='ls -la'", 28),
+    r("which", "pro", "Komandanın $PATH üzrə tam yerini tapır.", "which grep", 28),
+    r("dmesg", "pro", "Linux kernel mesajlarını göstərir.", "dmesg | tail -n 20", 29),
+    r("wget", "pro", "URL-dən faylı diskə endirir.", "wget https://example.com/a.tar.gz", 22),
+    r("dig", "pro", "Domenin DNS qeydlərini sorğulayır.", "dig +short example.com", 22),
+    r("traceroute", "pro", "Paketin şəbəkə marşrutunu göstərir.", "traceroute 1.1.1.1", 22)
   ];
 })();
