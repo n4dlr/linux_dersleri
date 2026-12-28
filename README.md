@@ -2,10 +2,10 @@
   <img src="assets/hero-linux.svg" alt="Linux interaktiv terminal pəncərəsi illüstrasiyası" width="320">
 
   <h1>🐧 Linux Zero to Hero — İnteraktiv Dərslik</h1>
-  <p><strong>Sıfırdan başlayanlar üçün Azərbaycan dilində tam oflayn (<code>file://</code>) interaktiv Linux dərsliyi: virtual terminal, canlı fayl sistemi ağacı, <code>chmod</code> kalkulyatoru, 32 dərs, 171 test və 100 komanda arayışı.</strong></p>
+  <p><strong>Sıfırdan başlayanlar üçün Azərbaycan dilində tam oflayn (<code>file://</code>) interaktiv Linux dərsliyi: virtual terminal, canlı fayl sistemi ağacı, <code>nano</code> redaktoru, <code>chmod</code> kalkulyatoru, 32 dərs, 171 test və 106 komanda arayışı.</strong></p>
 
   <p>
-    <strong>8 bölmə</strong> · <strong>32 dərs</strong> · <strong>171 qarışdırılan test</strong> · <strong>100 komanda arayışı</strong> · <strong>Virtual Terminal (66 simulyasiya)</strong> · <strong>chmod Kalkulyatoru</strong>
+    <strong>8 bölmə</strong> · <strong>32 dərs</strong> · <strong>171 qarışdırılan test</strong> · <strong>106 komanda arayışı</strong> · <strong>Virtual Terminal (74 simulyasiya)</strong> · <strong>chmod Kalkulyatoru</strong>
   </p>
 
   <p>
@@ -46,7 +46,7 @@ pie showData
     "Core (Dərs 1–12)" : 12
     "Sistem & Şəbəkə (Dərs 13–24)" : 12
     "Bash & Admin Pro (Dərs 25–32)" : 8
-    "Arayış Komandaları (100)" : 100
+    "Arayış Komandaları (106)" : 106
 ```
 
 ## 🔍 Server diaqnostika axını (Dərs 32)

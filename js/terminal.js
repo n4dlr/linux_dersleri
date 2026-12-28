@@ -9,8 +9,9 @@
     "diff", "tee", "grep", "sed", "awk", "cut", "sort", "uniq", "tr", "find",
     "head", "tail", "wc", "basename", "dirname", "chmod", "chown", "chgrp",
     "whoami", "id", "uname", "hostname", "date", "cal", "ps", "pgrep", "top",
-    "kill", "df", "free", "lsblk", "dmesg", "uptime", "env", "export", "alias",
-    "which", "history", "ss", "ip", "systemctl", "journalctl", "crontab",
+    "kill", "df", "free", "lsblk", "dmesg", "uptime", "env", "export", "unset",
+    "alias", "unalias", "source", "which", "history", "bash", "sh", "nano",
+    "vim", "vi", "ss", "ip", "systemctl", "journalctl", "crontab",
     "clear", "help", "man", "reset"
   ];
 
@@ -77,7 +78,15 @@
     ip: "ip a — şəbəkə interfeysləri və IP ünvanları (simulyasiya).",
     systemctl: "systemctl <status|start|stop|restart|reload|enable> <servis> (simulyasiya).",
     journalctl: "journalctl [-u servis] [-p err] [-n N] — systemd loqları (simulyasiya).",
-    crontab: "crontab -l — planlaşdırılmış işlər siyahısı (simulyasiya)."
+    crontab: "crontab -l — planlaşdırılmış işlər siyahısı (simulyasiya).",
+    bash: "bash <skript.sh> — skript faylının təhlükəsiz sətirlərini icra edir.",
+    sh: "sh <skript.sh> — skript faylını icra edir.",
+    nano: "nano <fayl> — terminaldaxili sadə mətn redaktorunu açır (Ctrl+O saxla, Ctrl+X çıx).",
+    vim: "vim <fayl> — Vim qısa bələdçisini göstərir.",
+    vi: "vi <fayl> — Vim qısa bələdçisini göstərir.",
+    source: "source <fayl> — fayldakı alias/export sətirlərini cari sessiyaya yükləyir.",
+    unalias: "unalias <ad> — yaradılmış alias-ı silir.",
+    unset: "unset <VAR> — mühit dəyişənini silir."
   };
 
   function createInitialFs() {
@@ -401,6 +410,53 @@
         if (eqA > 0) st.aliases[aStr.slice(0, eqA).trim()] = aStr.slice(eqA + 1).trim().replace(/^['"]|['"]$/g, "");
         else out = st.aliases[aStr] ? "alias " + aStr + "='" + st.aliases[aStr] + "'\n" : "alias: '" + aStr + "' tapılmadı\n";
       }
+    } else if (cmd === "unalias") {
+      if (!args[0]) err = "unalias: ad göstərilməlidir\n";
+      else if (st.aliases[args[0]]) delete st.aliases[args[0]];
+      else err = "unalias: '" + args[0] + "' tapılmadı\n";
+    } else if (cmd === "unset") {
+      if (!args[0]) err = "unset: dəyişən adı göstərilməlidir\n";
+      else delete st.env[args[0]];
+    } else if (cmd === "nano") {
+      var nPath = normPath(st.cwd, args[0] || "yeni.txt");
+      var nPn = getParentAndName(st.fs, nPath);
+      if (!nPn || !nPn.parent || nPn.parent.type !== "dir") err = "nano: qovluq tapılmadı\n";
+      else return { out: "", err: "", editFile: nPath };
+    } else if (cmd === "vim" || cmd === "vi") {
+      out = [
+        "Vim qısa bələdçisi (" + (args[0] || "fayl") + "):",
+        "  i     → Yazma (INSERT) rejiminə keç",
+        "  Esc   → Normal rejimə qayıt",
+        "  :w    → Yadda saxla (write)",
+        "  :q    → Çıx (quit)",
+        "  :wq   → Saxla və çıx",
+        "  :q!   → Saxlamadan məcburi çıx",
+        "  dd    → Sətri sil | /söz → Axtar",
+        "[Simulyator: faylı canlı redaktə etmək üçün 'nano " + (args[0] || "qeyd.txt") + "' yaz]"
+      ].join("\n") + "\n";
+    } else if (cmd === "bash" || cmd === "sh" || cmd === "source" || cmd.indexOf("./") === 0) {
+      var isDirect = cmd.indexOf("./") === 0;
+      var scFile = isDirect ? cmd : (args[0] || "");
+      var scPath = normPath(st.cwd, scFile);
+      var scNode = getNode(st.fs, scPath);
+      if (!scFile) err = cmd + ": fayl adı göstərilməlidir\n";
+      else if (!scNode || scNode.type !== "file") err = cmd + ": '" + scFile + "' tapılmadı\n";
+      else if (isDirect && (parseInt((scNode.mode || "644")[0], 10) % 2 === 0)) {
+        err = "bash: " + scFile + ": İcazə verilmədi (chmod +x " + scFile.replace(/^\.\//, "") + " yoxla)\n";
+      } else {
+        var scLines = (scNode.content || "").split(/\r?\n/);
+        var scOut = "", scErr = "";
+        scLines.forEach(function (sl) {
+          var tr = sl.trim();
+          if (!tr || tr[0] === "#" || tr.indexOf("set ") === 0) return;
+          var mVar = tr.match(/^([A-Za-z_][A-Za-z0-9_]*)=(.+)$/);
+          if (mVar) { st.env[mVar[1]] = mVar[2].replace(/^['"]|['"]$/g, ""); return; }
+          var sr = execStage(st, tr, null);
+          if (sr.out) scOut += sr.out;
+          if (sr.err) scErr += sr.err;
+        });
+        out = scOut; err = scErr;
+      }
     } else if (cmd === "which") {
       var wCmd = args[0] || "";
       if (st.aliases[wCmd]) out = wCmd + ": aliased to '" + st.aliases[wCmd] + "'\n";
@@ -411,10 +467,11 @@
     } else if (cmd === "help") {
       out = [
         "Fayl & Qovluq: ls, pwd, cd, mkdir, rmdir, touch, cp, mv, rm, ln, readlink, realpath, stat, file, tree, diff",
+        "Redaktor & Skript: nano, vim/vi, bash, sh, ./skript.sh, source, && zəncirləmə",
         "Mətn & Pipe (|): echo (>/>>), cat, nl, less, head, tail, wc, grep, sed, awk, cut, sort, uniq, tr, tee, find",
         "İcazə & Sistem: chmod, chown, chgrp, whoami, id, uname, hostname, date, cal, ps, pgrep, top, kill, df, free, lsblk, dmesg, uptime",
         "Servis & Şəbəkə (simulyasiya): ss, ip, systemctl, journalctl, crontab",
-        "Mühit & Kömək: env, export, alias, which, history, man, clear, reset",
+        "Mühit & Kömək: env, export, unset, alias, unalias, which, history, man, clear, reset",
         "Yalnız izah (real sistemdə işləyər): " + INFO_ONLY_CMDS.join(", ")
       ].join("\n") + "\n";
     } else if (cmd === "man") {
@@ -812,6 +869,20 @@
     return { out: out, err: err };
   }
 
+  function splitOutsideQuotes(str, sep) {
+    var parts = [], cur = "", q = null;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      if (q) { if (ch === q) q = null; cur += ch; }
+      else if (ch === "\"" || ch === "'") { q = ch; cur += ch; }
+      else if (str.slice(i, i + sep.length) === sep) {
+        parts.push(cur.trim()); cur = ""; i += sep.length - 1;
+      } else cur += ch;
+    }
+    if (cur.trim()) parts.push(cur.trim());
+    return parts;
+  }
+
   function runCommand(st, raw) {
     var line = (raw || "").trim();
     if (!line) return { out: "", err: "", clear: false, reset: false };
@@ -819,14 +890,23 @@
     st.lastCmd = line.toLowerCase();
     if (line === "clear") return { out: "", err: "", clear: true, reset: false };
     if (line === "reset") return { out: "Fayl sistemi ilkin vəziyyətə qaytarıldı.\n", err: "", clear: false, reset: true };
-    var stages = line.split("|");
-    var data = null, allErr = "";
-    for (var i = 0; i < stages.length; i++) {
-      var res = execStage(st, stages[i].trim(), data);
-      if (res.err) allErr += res.err;
-      data = res.out;
+
+    var commands = splitOutsideQuotes(line, "&&");
+    var totalOut = "", totalErr = "", editFile = null;
+    for (var c = 0; c < commands.length; c++) {
+      var stages = splitOutsideQuotes(commands[c], "|");
+      var data = null, cmdErr = "";
+      for (var i = 0; i < stages.length; i++) {
+        var res = execStage(st, stages[i], data);
+        if (res.editFile) { editFile = res.editFile; break; }
+        if (res.err) cmdErr += res.err;
+        data = res.out;
+      }
+      if (data) totalOut += data;
+      if (cmdErr) { totalErr += cmdErr; break; }
+      if (editFile) break;
     }
-    return { out: data || "", err: allErr, clear: false, reset: false };
+    return { out: totalOut, err: totalErr, clear: false, reset: false, editFile: editFile };
   }
 
   function mountTerminal(host) {
@@ -840,7 +920,7 @@
     note.appendChild(np); host.appendChild(note);
 
     var chips = document.createElement("div"); chips.className = "chip-bar"; chips.style.marginBottom = "12px";
-    ["ls -la", "tree", "cat app.log | grep -i error | wc -l", "sed 's/ERROR/XƏTA/g' app.log", "awk '{print $2, $3}' app.log", "ss -tulnp", "systemctl status nginx", "help", "reset"].forEach(function (cmdTxt) {
+    ["ls -la", "nano qeyd.txt", "vim app.log", "bash deploy.sh", "chmod +x deploy.sh && ./deploy.sh", "tree", "ss -tulnp", "help", "reset"].forEach(function (cmdTxt) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = cmdTxt;
       b.addEventListener("click", function () { input.value = cmdTxt; submit(); });
       chips.appendChild(b);
@@ -866,6 +946,49 @@
     row.appendChild(promptEl); row.appendChild(input);
     screen.appendChild(log); screen.appendChild(row);
     left.appendChild(chrome); left.appendChild(screen);
+
+    var nanoBox = document.createElement("div"); nanoBox.className = "card stack"; nanoBox.hidden = true; nanoBox.style.marginTop = "12px";
+    var nanoHead = document.createElement("div"); nanoHead.className = "row-wrap"; nanoHead.style.justifyContent = "space-between";
+    var nanoTitle = document.createElement("strong"); nanoTitle.className = "mono small";
+    var nanoArea = document.createElement("textarea"); nanoArea.className = "term-input";
+    nanoArea.style.width = "100%"; nanoArea.style.minHeight = "160px"; nanoArea.style.background = "var(--terminal-bg)";
+    nanoArea.style.border = "1px solid var(--border)"; nanoArea.style.borderRadius = "var(--r-input)"; nanoArea.style.padding = "12px";
+    nanoArea.setAttribute("aria-label", "Nano redaktor mətni");
+    var nanoBtns = document.createElement("div"); nanoBtns.className = "row-wrap";
+    var nanoSave = document.createElement("button"); nanoSave.type = "button"; nanoSave.className = "btn btn--primary btn--sm"; nanoSave.textContent = "Yadda saxla (Ctrl+O)";
+    var nanoExit = document.createElement("button"); nanoExit.type = "button"; nanoExit.className = "btn btn--secondary btn--sm"; nanoExit.textContent = "Çıx (Ctrl+X)";
+    nanoBtns.appendChild(nanoSave); nanoBtns.appendChild(nanoExit);
+    nanoHead.appendChild(nanoTitle); nanoHead.appendChild(nanoBtns);
+    nanoBox.appendChild(nanoHead); nanoBox.appendChild(nanoArea);
+    left.appendChild(nanoBox);
+    var editingPath = null;
+
+    function openNano(filePath) {
+      editingPath = filePath;
+      var existing = getNode(st.fs, filePath);
+      nanoTitle.textContent = "GNU nano (simulyator) — " + filePath.replace("/home/nadir", "~");
+      nanoArea.value = existing && existing.type === "file" ? (existing.content || "") : "";
+      nanoBox.hidden = false;
+      nanoArea.focus();
+    }
+    function saveNano() {
+      if (!editingPath) return;
+      var pn = getParentAndName(st.fs, editingPath);
+      if (pn && pn.parent && pn.parent.type === "dir") {
+        var val = nanoArea.value.endsWith("\n") || !nanoArea.value ? nanoArea.value : (nanoArea.value + "\n");
+        if (!pn.parent.children[pn.name]) pn.parent.children[pn.name] = { type: "file", mode: "644", owner: "nadir", group: "nadir", content: val };
+        else pn.parent.children[pn.name].content = val;
+        append("[nano] Yadda saxlanıldı: " + editingPath.replace("/home/nadir", "~"), "term-line--info");
+        updateSide();
+      }
+    }
+    function closeNano() { editingPath = null; nanoBox.hidden = true; input.focus(); }
+    nanoSave.addEventListener("click", saveNano);
+    nanoExit.addEventListener("click", closeNano);
+    nanoArea.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "o") { e.preventDefault(); saveNano(); }
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "x") { e.preventDefault(); closeNano(); }
+    });
 
     var right = document.createElement("div"); right.className = "stack";
     var treeCard = document.createElement("div"); treeCard.className = "card";
@@ -914,9 +1037,10 @@
       append(promptEl.textContent + " " + val, "term-line--cmd");
       var res = runCommand(st, val);
       if (res.clear) log.textContent = "";
-      if (res.reset) st = createSession();
+      if (res.reset) { st = createSession(); closeNano(); }
       if (res.out) append(res.out.replace(/\n$/, ""));
       if (res.err) append(res.err.replace(/\n$/, ""), "term-line--err");
+      if (res.editFile) openNano(res.editFile);
       updateSide();
     }
 

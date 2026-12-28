@@ -111,6 +111,12 @@ window.LinuxGuide = window.LinuxGuide || { sections: [], lessons: [], quizzes: {
     r("dmesg", "pro", "Linux kernel mesajlarını göstərir.", "dmesg | tail -n 20", 29),
     r("wget", "pro", "URL-dən faylı diskə endirir.", "wget https://example.com/a.tar.gz", 22),
     r("dig", "pro", "Domenin DNS qeydlərini sorğulayır.", "dig +short example.com", 22),
-    r("traceroute", "pro", "Paketin şəbəkə marşrutunu göstərir.", "traceroute 1.1.1.1", 22)
+    r("traceroute", "pro", "Paketin şəbəkə marşrutunu göstərir.", "traceroute 1.1.1.1", 22),
+    r("nano", "core", "Başlanğıc üçün rahat terminal mətn redaktoru.", "nano qeyd.txt", 25),
+    r("vim / vi", "pro", "Güclü modal mətn redaktoru (:wq saxla+çıx).", "vim app.log", 25),
+    r("bash / sh", "pro", "Shell skript faylını icra edir.", "bash deploy.sh", 25),
+    r("&&", "core", "Birinci əmr uğurlu olsa ikincini icra edir.", "mkdir app && cd app", 6),
+    r("unalias", "pro", "Yaradılmış alias qısayolunu silir.", "unalias ll", 28),
+    r("unset", "pro", "Mühit dəyişənini sessiyadan silir.", "unset APP_MODE", 28)
   ];
 })();
