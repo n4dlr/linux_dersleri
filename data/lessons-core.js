@@ -52,7 +52,19 @@ window.LinuxGuide.sections.push(
     analogy: { title: "Həyatdan bənzətmə: Böyük bir ağac", body: "/ gövdədir. /home otaqların, /etc tənzimləmə qutusu, /var/log isə gündəlik qeyd dəftərləridir." },
     glossary: [{ term: "Root qovluq (/)", def: "Bütün fayl və qovluqların başlanğıc nöqtəsi." }, { term: "Home (~)", def: "İstifadəçinin şəxsi qovluğu (adətən /home/ad)." }],
     syntax: "ls /\nls /etc\nls /var/log",
-    flags: [{ flag: "/home", desc: "İstifadəçilərin şəxsi faylları.", example: "/home/nadir" }, { flag: "/etc", desc: "Sistem və servis konfiq faylları.", example: "/etc/nginx/nginx.conf" }, { flag: "/var/log", desc: "Sistem və tətbiq loqları.", example: "/var/log/app.log" }, { flag: "/tmp", desc: "Müvəqqəti fayllar (restart-da silinə bilər).", example: "/tmp/test.txt" }],
+    flags: [
+      { flag: "/bin & /sbin", desc: "Əsas istifadəçi və admin komandaları.", example: "ls, cp, grep, ufw" },
+      { flag: "/boot", desc: "Linux kernel (vmlinuz) və GRUB faylları.", example: "/boot/grub/grub.cfg" },
+      { flag: "/dev", desc: "Aparat cihaz faylları (disk, null, tty).", example: "/dev/sda1, /dev/null" },
+      { flag: "/etc", desc: "Sistem və servis konfiq faylları.", example: "/etc/nginx/nginx.conf" },
+      { flag: "/home & /root", desc: "İstifadəçilərin (~) və root adminin ev qovluğu.", example: "/home/nadir" },
+      { flag: "/lib", desc: "Sistem kitabxanaları (.so) və kernel modulları.", example: "/lib/modules" },
+      { flag: "/opt", desc: "Əlavə 3-cü tərəf proqram paketləri.", example: "/opt/my-app" },
+      { flag: "/proc & /sys", desc: "Canlı proses və kernel virtual məlumatı.", example: "/proc/meminfo" },
+      { flag: "/srv & /var", desc: "Servis dataları, loqlar (/var/log), veb fayllar.", example: "/var/log/syslog" },
+      { flag: "/tmp", desc: "Müvəqqəti fayllar (restart-da silinə bilər).", example: "/tmp/test.txt" },
+      { flag: "/usr", desc: "Quraşdırılmış istifadəçi proqramları və sənədlər.", example: "/usr/bin/git" }
+    ],
     examples: [
       { title: "1. Kök qovluğa baxmaq", code: "ls -la /", note: "Bütün sistem qovluqlarını görürsən." },
       { title: "2. Ev qovluğu qısayolu (~)", code: "echo $HOME\nls ~", note: "~ işarəsi həmişə sənin ev qovluğunu göstərir." }

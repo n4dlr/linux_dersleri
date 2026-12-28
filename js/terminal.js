@@ -12,7 +12,7 @@
     "kill", "df", "free", "lsblk", "dmesg", "uptime", "env", "export", "unset",
     "alias", "unalias", "source", "which", "history", "bash", "sh", "nano",
     "vim", "vi", "ss", "ip", "systemctl", "journalctl", "crontab",
-    "clear", "help", "man", "reset", "jobs", "fg"
+    "clear", "help", "man", "reset", "jobs", "fg", "fhs"
   ];
 
   var INFO_ONLY_CMDS = [
@@ -88,42 +88,164 @@
     unalias: "unalias <ad> — yaradılmış alias-ı silir.",
     unset: "unset <VAR> — mühit dəyişənini silir.",
     jobs: "jobs — dayandırılmış (Ctrl+Z) arxa plan işlərini göstərir (simulyasiya).",
-    fg: "fg — dayandırılmış işi ön plana qaytarır (simulyasiya)."
+    fg: "fg — dayandırılmış işi ön plana qaytarır (simulyasiya).",
+    fhs: "fhs — Linux kök (/) qovluqlarının nəyə yaradığını izah edən cədvəli göstərir."
   };
 
   function createInitialFs() {
     return {
       type: "dir", mode: "755", owner: "root", group: "root", children: {
+        bin: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "Əsas istifadəçi komandaları (ls, cp, cat, grep)", children: {
+            "README.txt": { type: "file", mode: "644", owner: "root", group: "root", content: "/bin — bütün istifadəçilər üçün əsas icra faylları: ls, cp, mv, cat, grep, bash.\n" }
+          }
+        },
+        boot: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "Kernel (vmlinuz) və yükləyici (GRUB) faylları", children: {
+            "vmlinuz-6.8.0": { type: "file", mode: "644", owner: "root", group: "root", content: "(Linux kernel ikili faylı — simulyator)\n" },
+            grub: {
+              type: "dir", mode: "755", owner: "root", group: "root", children: {
+                "grub.cfg": { type: "file", mode: "644", owner: "root", group: "root", content: "# GRUB boot konfiqurasiyası\nset timeout=5\n" }
+              }
+            }
+          }
+        },
+        dev: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "Cihaz faylları (disk sda1, null, zero, tty)", children: {
+            "README.txt": { type: "file", mode: "644", owner: "root", group: "root", content: "/dev — Linux-da hər aparat bir fayldır: /dev/sda1 (disk), /dev/null (qara dəlik).\n" },
+            "null": { type: "file", mode: "666", owner: "root", group: "root", content: "" }
+          }
+        },
+        etc: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "Sistem və servis konfiqurasiya faylları", children: {
+            "os-release": { type: "file", mode: "644", owner: "root", group: "root", content: "NAME=\"Ubuntu\"\nVERSION=\"24.04 LTS\"\nID=ubuntu\nPRETTY_NAME=\"Ubuntu 24.04 LTS (Simulyator)\"\n" },
+            "hostname": { type: "file", mode: "644", owner: "root", group: "root", content: "linux-lab\n" },
+            "hosts": { type: "file", mode: "644", owner: "root", group: "root", content: "127.0.0.1 localhost\n127.0.1.1 linux-lab\n" },
+            "passwd": { type: "file", mode: "644", owner: "root", group: "root", content: "root:x:0:0:root:/root:/bin/bash\nnadir:x:1000:1000:Nadir:/home/nadir:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\n" },
+            "crontab": { type: "file", mode: "644", owner: "root", group: "root", content: "0 3 * * * root /usr/local/bin/backup.sh\n" },
+            nginx: {
+              type: "dir", mode: "755", owner: "root", group: "root", children: {
+                "nginx.conf": { type: "file", mode: "644", owner: "root", group: "root", content: "worker_processes auto;\nevents { worker_connections 1024; }\n" }
+              }
+            },
+            ssh: {
+              type: "dir", mode: "755", owner: "root", group: "root", children: {
+                "sshd_config": { type: "file", mode: "644", owner: "root", group: "root", content: "PermitRootLogin no\nPasswordAuthentication no\nPort 22\n" }
+              }
+            }
+          }
+        },
         home: {
-          type: "dir", mode: "755", owner: "root", group: "root", children: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "Adi istifadəçilərin şəxsi ev qovluqları (~)", children: {
             nadir: {
               type: "dir", mode: "755", owner: "nadir", group: "nadir", children: {
                 "qeyd.txt": { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "Linux öyrənmə siyahısı:\n- pwd və ls\n- grep və pipe\n" },
                 "yeni.txt": { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "Linux öyrənmə siyahısı:\n- pwd və ls\n- grep, sed və awk\n" },
                 "app.log": { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "2026-12-28 INFO Server başladı\n2026-12-28 WARN Disk 78%\n2026-12-28 ERROR DB timeout\n2026-12-28 INFO Retry uğurlu\n2026-12-28 ERROR Port 8080 məşğuldur\n" },
                 "deploy.sh": { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "#!/bin/bash\necho \"Deploy başlayır...\"\n" },
-                ".bashrc": { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "alias ll='ls -lah'\nexport PATH=\"/usr/local/bin:/usr/bin:/bin\"\n" }
+                ".bashrc": { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "alias ll='ls -lah'\nexport PATH=\"/usr/local/bin:/usr/bin:/bin\"\n" },
+                Documents: {
+                  type: "dir", mode: "755", owner: "nadir", group: "nadir", children: {
+                    "plan.md": { type: "file", mode: "644", owner: "nadir", group: "nadir", content: "# Həftəlik Linux Planı\n- Fayl sistemi (FHS)\n- grep, sed, awk\n" }
+                  }
+                },
+                Downloads: { type: "dir", mode: "755", owner: "nadir", group: "nadir", children: {} }
               }
             }
           }
         },
-        etc: {
-          type: "dir", mode: "755", owner: "root", group: "root", children: {
-            "os-release": { type: "file", mode: "644", owner: "root", group: "root", content: "NAME=\"Ubuntu\"\nVERSION=\"24.04 LTS\"\nID=ubuntu\nPRETTY_NAME=\"Ubuntu 24.04 LTS (Simulyator)\"\n" },
-            "hostname": { type: "file", mode: "644", owner: "root", group: "root", content: "linux-lab\n" },
-            "passwd": { type: "file", mode: "644", owner: "root", group: "root", content: "root:x:0:0:root:/root:/bin/bash\nnadir:x:1000:1000:Nadir:/home/nadir:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\n" }
+        lib: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "Sistem kitabxanaları və kernel modulları", children: {
+            "README.txt": { type: "file", mode: "644", owner: "root", group: "root", content: "/lib — /bin və /sbin proqramlarının istifadə etdiyi ortaq kitabxanalar (.so).\n" }
+          }
+        },
+        mnt: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "Müvəqqəti disk/USB qoşma (mount) nöqtəsi", children: {
+            "README.txt": { type: "file", mode: "644", owner: "root", group: "root", content: "/mnt — adminlərin müvəqqəti disk və ya şəbəkə paylaşımı qoşduğu qovluq.\n" }
+          }
+        },
+        opt: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "Əlavə (3-cü tərəf) proqram paketləri", children: {
+            "README.txt": { type: "file", mode: "644", owner: "root", group: "root", content: "/opt — kənar proqramlar (məs: Chrome, Docker Compose alətləri, xüsusi tətbiqlər).\n" }
+          }
+        },
+        proc: {
+          type: "dir", mode: "555", owner: "root", group: "root", desc: "Canlı proses və kernel məlumatı (virtual)", children: {
+            "version": { type: "file", mode: "444", owner: "root", group: "root", content: "Linux version 6.8.0-generic (simulyator)\n" },
+            "meminfo": { type: "file", mode: "444", owner: "root", group: "root", content: "MemTotal:        4194304 kB\nMemAvailable:    2831155 kB\n" }
+          }
+        },
+        root: {
+          type: "dir", mode: "700", owner: "root", group: "root", desc: "root (admin) istifadəçisinin şəxsi ev qovluğu", children: {
+            "README.txt": { type: "file", mode: "600", owner: "root", group: "root", content: "/root — / (kök) ilə qarışdırma! Bu yalnız root istifadəçisinin ev qovluğudur.\n" }
+          }
+        },
+        run: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "Cari boot-un PID və socket faylları", children: {
+            "nginx.pid": { type: "file", mode: "644", owner: "root", group: "root", content: "820\n" }
+          }
+        },
+        sbin: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "Sistem admin əmrləri (ufw, mount, reboot)", children: {
+            "README.txt": { type: "file", mode: "644", owner: "root", group: "root", content: "/sbin — sistem idarəetmə və təmir üçün admin əmrləri (adətən sudo ilə).\n" }
+          }
+        },
+        srv: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "Serverin yayımladığı sayt/servis dataları", children: {
+            www: {
+              type: "dir", mode: "755", owner: "www-data", group: "www-data", children: {
+                "index.html": { type: "file", mode: "644", owner: "www-data", group: "www-data", content: "<h1>Salam, Linux Server!</h1>\n" }
+              }
+            }
+          }
+        },
+        sys: {
+          type: "dir", mode: "555", owner: "root", group: "root", desc: "Aparat və kernel parametrləri (virtual)", children: {
+            "README.txt": { type: "file", mode: "444", owner: "root", group: "root", content: "/sys — kernelin aparat cihazlarını təqdim etdiyi virtual fayl sistemi.\n" }
+          }
+        },
+        tmp: {
+          type: "dir", mode: "777", owner: "root", group: "root", desc: "Müvəqqəti fayllar (restart-da silinə bilər)", children: {}
+        },
+        usr: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "İstifadəçi proqramları, kitabxanalar və sənədlər", children: {
+            bin: {
+              type: "dir", mode: "755", owner: "root", group: "root", children: {
+                "README.txt": { type: "file", mode: "644", owner: "root", group: "root", content: "/usr/bin — quraşdırılmış əksər proqramlar (git, python3, curl, htop).\n" }
+              }
+            },
+            local: {
+              type: "dir", mode: "755", owner: "root", group: "root", children: {
+                bin: { type: "dir", mode: "755", owner: "root", group: "root", children: {} }
+              }
+            }
           }
         },
         var: {
-          type: "dir", mode: "755", owner: "root", group: "root", children: {
+          type: "dir", mode: "755", owner: "root", group: "root", desc: "Dəyişən data: loqlar, cache, veb fayllar", children: {
             log: {
               type: "dir", mode: "755", owner: "root", group: "root", children: {
-                "syslog": { type: "file", mode: "644", owner: "root", group: "root", content: "INFO systemd started\nINFO sshd listening on 22\nERROR nginx reload failed\n" }
+                "syslog": { type: "file", mode: "644", owner: "root", group: "root", content: "INFO systemd started\nINFO sshd listening on 22\nERROR nginx reload failed\n" },
+                nginx: {
+                  type: "dir", mode: "755", owner: "www-data", group: "www-data", children: {
+                    "access.log": { type: "file", mode: "644", owner: "www-data", group: "www-data", content: "127.0.0.1 GET / 200\n192.168.1.5 GET /about 200\n" },
+                    "error.log": { type: "file", mode: "644", owner: "www-data", group: "www-data", content: "[error] upstream timeout on :9000\n" }
+                  }
+                }
               }
-            }
+            },
+            www: {
+              type: "dir", mode: "755", owner: "www-data", group: "www-data", children: {
+                html: {
+                  type: "dir", mode: "755", owner: "www-data", group: "www-data", children: {
+                    "index.html": { type: "file", mode: "644", owner: "www-data", group: "www-data", content: "<h1>Nginx /var/www/html</h1>\n" }
+                  }
+                }
+              }
+            },
+            cache: { type: "dir", mode: "755", owner: "root", group: "root", children: {} }
           }
-        },
-        tmp: { type: "dir", mode: "777", owner: "root", group: "root", children: {} }
+        }
       }
     };
   }
@@ -470,6 +592,11 @@
       } else {
         err = "fg: cari iş yoxdur\n";
       }
+    } else if (cmd === "fhs") {
+      var rootChildren = st.fs.children;
+      out = "Linux Fayl Sistemi Ağacı (FHS — /):\n" + Object.keys(rootChildren).sort().map(function (k) {
+        return "  /" + k.padEnd(8) + " — " + (rootChildren[k].desc || "");
+      }).join("\n") + "\n";
     } else if (cmd === "which") {
       var wCmd = args[0] || "";
       if (st.aliases[wCmd]) out = wCmd + ": aliased to '" + st.aliases[wCmd] + "'\n";
@@ -519,7 +646,8 @@
             var ch = ln.children[k];
             var sz = ch.type === "dir" ? 4096 : (ch.content || "").length;
             var suffix = ch.type === "dir" ? "/" : (ch.type === "symlink" ? " -> " + ch.target : "");
-            return modeToSym(ch.type, ch.mode) + "  " + (ch.owner || "nadir") + " " + (ch.group || "nadir") + "  " + String(sz).padStart(4) + "  " + k + suffix;
+            var desc = (lp === "/" && ch.desc) ? "  # " + ch.desc : "";
+            return modeToSym(ch.type, ch.mode) + "  " + (ch.owner || "nadir").padEnd(8) + " " + (ch.group || "nadir").padEnd(8) + " " + String(sz).padStart(4) + "  " + k + suffix + desc;
           }).join("\n") + (keys.length ? "\n" : "");
         } else {
           out = keys.map(function (k) { return k + (ln.children[k].type === "dir" ? "/" : ""); }).join("  ") + (keys.length ? "\n" : "");
