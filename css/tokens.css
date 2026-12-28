@@ -1,0 +1,92 @@
+/* Linux Zero to Hero — Design Tokens (WCAG >= 4.5:1) */
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px;
+
+  --r-input: 8px; --r-card: 12px; --r-sheet: 20px; --r-pill: 999px;
+  --tap-min: 48px;
+  --header-h: 60px;
+  --bottom-nav-h: 64px;
+  --container-max: 1680px;
+  --measure: 72ch;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1rem;
+  --h1: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --h2: clamp(1.35rem, 1.12rem + 1vw, 1.9rem);
+  --h3: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+
+  --dur-tap: 120ms; --dur-fast: 220ms; --dur-panel: 380ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  --z-header: 100; --z-bottom-nav: 110; --z-drawer: 200; --z-modal: 300; --z-toast: 400;
+
+  --t-core: #10B981;
+  --t-sys: #22D3EE;
+  --t-pro: #F59E0B;
+}
+
+:root[data-theme="dark"] {
+  --bg: #050D14;
+  --grid-line: rgba(52, 211, 153, 0.055);
+  --header-bg: rgba(5, 13, 20, 0.84);
+  --surface: #0D1A26;
+  --surface-2: #142636;
+  --border: #214054;
+  --text: #E9F6F2;
+  --text-muted: #99B7C4;
+  --primary: #34D399;
+  --primary-soft: rgba(52, 211, 153, 0.14);
+  --on-primary: #04130E;
+  --accent: #22D3EE;
+  --accent-soft: rgba(34, 211, 238, 0.14);
+  --success: #34D399;
+  --success-soft: rgba(52, 211, 153, 0.14);
+  --warning: #FBBF24;
+  --warning-soft: rgba(251, 191, 36, 0.14);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --on-danger: #1B0404;
+  --terminal-bg: #03090F;
+  --terminal-text: #E2F5EE;
+  --terminal-muted: #8FAFC0;
+  --shadow-1: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --shadow-3: 0 18px 48px rgba(0, 0, 0, 0.56);
+}
+
+:root[data-theme="light"] {
+  --bg: #F3F8F7;
+  --grid-line: rgba(5, 150, 105, 0.06);
+  --header-bg: rgba(243, 248, 247, 0.9);
+  --surface: #FFFFFF;
+  --surface-2: #E6F0EF;
+  --border: #BED2D0;
+  --text: #0C1F21;
+  --text-muted: #3F5E61;
+  --primary: #047857;
+  --primary-soft: rgba(4, 120, 87, 0.1);
+  --on-primary: #FFFFFF;
+  --accent: #0E7490;
+  --accent-soft: rgba(14, 116, 144, 0.1);
+  --success: #047857;
+  --success-soft: rgba(4, 120, 87, 0.12);
+  --warning: #92400E;
+  --warning-soft: rgba(146, 64, 14, 0.11);
+  --danger: #B91C1C;
+  --danger-soft: rgba(185, 28, 28, 0.1);
+  --on-danger: #FFFFFF;
+  --terminal-bg: #0B1924;
+  --terminal-text: #E6F5F0;
+  --terminal-muted: #98B6C4;
+  --shadow-1: 0 2px 10px rgba(12, 31, 33, 0.06);
+  --shadow-2: 0 10px 24px rgba(12, 31, 33, 0.11);
+  --shadow-3: 0 20px 44px rgba(12, 31, 33, 0.18);
+  --t-core: #047857;
+  --t-sys: #0E7490;
+  --t-pro: #B45309;
+}
