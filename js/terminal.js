@@ -1124,9 +1124,63 @@
         else input.value = st.history[hIdx];
       } else if (e.key === "Tab") {
         e.preventDefault();
-        var cur = input.value.trim();
-        var m = KNOWN_CMDS.filter(function (c) { return c.indexOf(cur) === 0; });
-        if (m.length === 1) input.value = m[0] + " ";
+        var rawVal = input.value;
+        var hasTrailingSpace = /\s$/.test(rawVal);
+        var parts = rawVal.trimStart().split(/\s+/);
+        var completingCmd = parts.length === 1 && !hasTrailingSpace;
+
+        function commonPrefix(list) {
+          if (!list.length) return "";
+          var p = list[0];
+          for (var i = 1; i < list.length; i++) {
+            while (list[i].indexOf(p) !== 0 && p.length) p = p.slice(0, -1);
+          }
+          return p;
+        }
+
+        if (completingCmd) {
+          var prefix = parts[0];
+          var pool = KNOWN_CMDS.concat(Object.keys(st.aliases || {}))
+            .filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+          var matches = pool.filter(function (c) { return c.indexOf(prefix) === 0; }).sort();
+          if (matches.length === 1) {
+            input.value = matches[0] + " ";
+          } else if (matches.length > 1) {
+            var cp = commonPrefix(matches);
+            if (cp.length > prefix.length) input.value = cp;
+            else {
+              append(promptEl.textContent + " " + rawVal, "term-line--cmd");
+              append(matches.join("  "), "term-line--info");
+            }
+          }
+        } else {
+          var lastTok = hasTrailingSpace ? "" : parts[parts.length - 1];
+          var slashIdx = lastTok.lastIndexOf("/");
+          var dirPrefix = slashIdx === -1 ? "" : lastTok.slice(0, slashIdx + 1);
+          var namePrefix = slashIdx === -1 ? lastTok : lastTok.slice(slashIdx + 1);
+          var dirPath = dirPrefix ? normPath(st.cwd, dirPrefix) : st.cwd;
+          var dirNode = getNode(st.fs, dirPath);
+          if (dirNode && dirNode.type === "dir") {
+            var names = Object.keys(dirNode.children).sort().filter(function (nm) {
+              if (nm[0] === "." && (!namePrefix || namePrefix[0] !== ".")) return false;
+              return nm.indexOf(namePrefix) === 0;
+            });
+            var baseBefore = hasTrailingSpace ? rawVal : rawVal.slice(0, rawVal.length - lastTok.length);
+            if (names.length === 1) {
+              var only = names[0];
+              var isDir = dirNode.children[only].type === "dir";
+              input.value = baseBefore + dirPrefix + only + (isDir ? "/" : " ");
+            } else if (names.length > 1) {
+              var ncp = commonPrefix(names);
+              if (ncp.length > namePrefix.length) {
+                input.value = baseBefore + dirPrefix + ncp;
+              } else {
+                append(promptEl.textContent + " " + rawVal, "term-line--cmd");
+                append(names.map(function (nm) { return nm + (dirNode.children[nm].type === "dir" ? "/" : ""); }).join("  "), "term-line--info");
+              }
+            }
+          }
+        }
       }
     });
 
