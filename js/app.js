@@ -445,7 +445,7 @@
     var pb = el("div", { class: "progress-bar" });
     pb.appendChild(el("div", { class: "progress-bar__fill", style: "width:" + pct + "%;" }));
     card.appendChild(pb);
-    card.appendChild(el("p", { class: "small muted", style: "margin:0;" }, "Terminal tapşırıqları: " + st.challenges.length + " / 5 tamamlandı."));
+    card.appendChild(el("p", { class: "small muted", style: "margin:0;" }, "Terminal tapşırıqları: " + st.challenges.length + " / 10 tamamlandı."));
     var rBtn = el("button", { type: "button", class: "btn btn--danger btn--sm", style: "align-self:flex-start;" }, "Bütün irəliləyişi sıfırla");
     rBtn.addEventListener("click", function () { openOverlay(document.getElementById("reset-modal")); });
     card.appendChild(rBtn);

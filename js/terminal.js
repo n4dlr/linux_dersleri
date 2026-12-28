@@ -388,7 +388,12 @@
     { id: "c2", label: "qeyd.txt faylına 'Salam' əlavə et (>>)", test: function (st) { var n = getNode(st.fs, "/home/nadir/qeyd.txt"); return n && n.content.indexOf("Salam") !== -1; } },
     { id: "c3", label: "app.log-da error sətrini grep ilə tap", test: function (st) { return st.lastCmd.indexOf("grep") !== -1 && st.lastCmd.indexOf("error") !== -1; } },
     { id: "c4", label: "deploy.sh faylına icra icazəsi ver (chmod +x / 755)", test: function (st) { var n = getNode(st.fs, "/home/nadir/deploy.sh"); return n && n.mode && parseInt(n.mode[0], 10) % 2 === 1; } },
-    { id: "c5", label: "Disk və RAM yoxla (df -h)", test: function (st) { return st.usedCmds.indexOf("df") !== -1; } }
+    { id: "c5", label: "Disk və RAM yoxla (df -h)", test: function (st) { return st.usedCmds.indexOf("df") !== -1; } },
+    { id: "c6", label: "Fayl sistemi cədvəlinə bax (fhs və ya ls -l /)", test: function (st) { return st.usedCmds.indexOf("fhs") !== -1 || st.lastCmd.indexOf("ls -l /") !== -1; } },
+    { id: "c7", label: "Mətni dəyişdir və ya sütun çıxar (sed / awk)", test: function (st) { return st.usedCmds.indexOf("sed") !== -1 || st.usedCmds.indexOf("awk") !== -1; } },
+    { id: "c8", label: "Simvolik link yarat (ln -s app.log son.log)", test: function (st) { return st.usedCmds.indexOf("ln") !== -1; } },
+    { id: "c9", label: "Açıq portları yoxla (ss -tulnp)", test: function (st) { return st.usedCmds.indexOf("ss") !== -1; } },
+    { id: "c10", label: "Servis və ya loq yoxla (systemctl / journalctl)", test: function (st) { return st.usedCmds.indexOf("systemctl") !== -1 || st.usedCmds.indexOf("journalctl") !== -1; } }
   ];
 
   function tokenize(s) {
