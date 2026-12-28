@@ -12,7 +12,7 @@
     "kill", "df", "free", "lsblk", "dmesg", "uptime", "env", "export", "unset",
     "alias", "unalias", "source", "which", "history", "bash", "sh", "nano",
     "vim", "vi", "ss", "ip", "systemctl", "journalctl", "crontab",
-    "clear", "help", "man", "reset"
+    "clear", "help", "man", "reset", "jobs", "fg"
   ];
 
   var INFO_ONLY_CMDS = [
@@ -86,7 +86,9 @@
     vi: "vi <fayl> — Vim qısa bələdçisini göstərir.",
     source: "source <fayl> — fayldakı alias/export sətirlərini cari sessiyaya yükləyir.",
     unalias: "unalias <ad> — yaradılmış alias-ı silir.",
-    unset: "unset <VAR> — mühit dəyişənini silir."
+    unset: "unset <VAR> — mühit dəyişənini silir.",
+    jobs: "jobs — dayandırılmış (Ctrl+Z) arxa plan işlərini göstərir (simulyasiya).",
+    fg: "fg — dayandırılmış işi ön plana qaytarır (simulyasiya)."
   };
 
   function createInitialFs() {
@@ -457,6 +459,17 @@
         });
         out = scOut; err = scErr;
       }
+    } else if (cmd === "jobs") {
+      out = st.stoppedJobs && st.stoppedJobs.length
+        ? st.stoppedJobs.map(function (j, i) { return "[" + (i + 1) + "]+  Stopped                 " + j; }).join("\n") + "\n"
+        : "(dayandırılmış iş yoxdur — Ctrl+Z ilə sına)\n";
+    } else if (cmd === "fg") {
+      if (st.stoppedJobs && st.stoppedJobs.length) {
+        var resumed = st.stoppedJobs.pop();
+        out = resumed + "\n[Simulyator: iş ön plana qaytarıldı və bitdi]\n";
+      } else {
+        err = "fg: cari iş yoxdur\n";
+      }
     } else if (cmd === "which") {
       var wCmd = args[0] || "";
       if (st.aliases[wCmd]) out = wCmd + ": aliased to '" + st.aliases[wCmd] + "'\n";
@@ -469,9 +482,10 @@
         "Fayl & Qovluq: ls, pwd, cd, mkdir, rmdir, touch, cp, mv, rm, ln, readlink, realpath, stat, file, tree, diff",
         "Redaktor & Skript: nano, vim/vi, bash, sh, ./skript.sh, source, && zəncirləmə",
         "Mətn & Pipe (|): echo (>/>>), cat, nl, less, head, tail, wc, grep, sed, awk, cut, sort, uniq, tr, tee, find",
-        "İcazə & Sistem: chmod, chown, chgrp, whoami, id, uname, hostname, date, cal, ps, pgrep, top, kill, df, free, lsblk, dmesg, uptime",
+        "İcazə & Sistem: chmod, chown, chgrp, whoami, id, uname, hostname, date, cal, ps, pgrep, top, kill, jobs, fg, df, free, lsblk, dmesg, uptime",
         "Servis & Şəbəkə (simulyasiya): ss, ip, systemctl, journalctl, crontab",
         "Mühit & Kömək: env, export, unset, alias, unalias, which, history, man, clear, reset",
+        "Qısayollar: Ctrl+C (ləğv), Ctrl+Z (dondur), Ctrl+L (təmizlə), Ctrl+U (sətri sil), Ctrl+W (sözü sil), Ctrl+D (logout izahı), Tab, ↑/↓",
         "Yalnız izah (real sistemdə işləyər): " + INFO_ONLY_CMDS.join(", ")
       ].join("\n") + "\n";
     } else if (cmd === "man") {
@@ -945,7 +959,10 @@
     input.setAttribute("autocomplete", "off"); input.setAttribute("spellcheck", "false");
     row.appendChild(promptEl); row.appendChild(input);
     screen.appendChild(log); screen.appendChild(row);
-    left.appendChild(chrome); left.appendChild(screen);
+    var hintBar = document.createElement("div"); hintBar.className = "xs muted mono";
+    hintBar.style.marginTop = "6px";
+    hintBar.textContent = "Qısayollar: Ctrl+C ləğv · Ctrl+Z dondur · Ctrl+L təmizlə · Ctrl+U sətri sil · Ctrl+W sözü sil · Tab tamamla · ↑/↓ tarixçə";
+    left.appendChild(chrome); left.appendChild(screen); left.appendChild(hintBar);
 
     var nanoBox = document.createElement("div"); nanoBox.className = "card stack"; nanoBox.hidden = true; nanoBox.style.marginTop = "12px";
     var nanoHead = document.createElement("div"); nanoHead.className = "row-wrap"; nanoHead.style.justifyContent = "space-between";
@@ -1046,6 +1063,55 @@
 
     row.addEventListener("submit", function (e) { e.preventDefault(); submit(); });
     input.addEventListener("keydown", function (e) {
+      if (e.ctrlKey && !e.metaKey && !e.altKey) {
+        var k = e.key.toLowerCase();
+        if (k === "c") {
+          if (input.selectionStart !== input.selectionEnd) return;
+          e.preventDefault();
+          append(promptEl.textContent + " " + input.value + "^C", "term-line--cmd");
+          input.value = "";
+          hIdx = -1;
+          return;
+        }
+        if (k === "z") {
+          e.preventDefault();
+          var jobName = input.value.trim() || "task";
+          st.stoppedJobs = st.stoppedJobs || [];
+          st.stoppedJobs.push(jobName);
+          append(promptEl.textContent + " " + input.value + "^Z", "term-line--cmd");
+          append("[" + st.stoppedJobs.length + "]+  Stopped                 " + jobName + "  (jobs / fg ilə yoxla)", "term-line--info");
+          input.value = "";
+          hIdx = -1;
+          return;
+        }
+        if (k === "l") {
+          e.preventDefault();
+          log.textContent = "";
+          return;
+        }
+        if (k === "d") {
+          e.preventDefault();
+          if (!input.value) {
+            append("logout (simulyatoru sıfırlamaq üçün 'reset' yaz)", "term-line--info");
+          }
+          return;
+        }
+        if (k === "u") {
+          e.preventDefault();
+          input.value = input.value.slice(input.selectionStart || 0);
+          input.setSelectionRange(0, 0);
+          return;
+        }
+        if (k === "w") {
+          e.preventDefault();
+          var pos = input.selectionStart || 0;
+          var before = input.value.slice(0, pos).replace(/\s+$/, "").replace(/\S+$/, "");
+          var after = input.value.slice(pos);
+          input.value = before + after;
+          input.setSelectionRange(before.length, before.length);
+          return;
+        }
+      }
       if (e.key === "ArrowUp" && st.history.length) {
         e.preventDefault();
         hIdx = hIdx === -1 ? st.history.length - 1 : Math.max(0, hIdx - 1);
