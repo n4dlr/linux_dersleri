@@ -29,7 +29,7 @@
 
 | İmkan | Təsvir |
 |---|---|
-| **Virtual Linux Terminali (`#terminal`)** | **74 interaktiv komanda** (`ls`, `cd`, `mkdir`, `ln -s`, `stat`, `file`, `tree`, `sed`, `awk`, `cut`, `sort`, `uniq`, `tr`, `diff`, `tee`, `chown`, `chgrp`, `ps`, `pgrep`, `kill`, `ss`, `ip`, `systemctl`, `journalctl`, `crontab`, `bash`/`sh`/`./script.sh`, `&&`, `|`, `jobs`, `fg`, `fhs`) + **18 izah rejimi komandası** (`ssh`, `scp`, `apt`, `dnf`, `pacman`, `ping`, `curl`, `wget`, `dig` və s.). |
+| **Virtual Linux Terminali (`#terminal`)** | **79 interaktiv komanda** (`ls`, `cd`, `mkdir`, `ln -s`, `stat`, `file`, `tree`, `sed`, `awk`, `cut`, `sort`, `uniq`, `tr`, `diff`, `tee`, `chown`, `chgrp`, `ps`, `pgrep`, `kill`, `ss`, `ip`, `systemctl`, `journalctl`, `crontab`, `bash`/`sh`/`./script.sh`, `&&`, `|`, `jobs`, `fg`, `fhs`) + **18 izah rejimi komandası** (`ssh`, `scp`, `apt`, `dnf`, `pacman`, `ping`, `curl`, `wget`, `dig` və s.). |
 | **Tam FHS fayl ağacı (`/`)** | **17 standart kök qovluq** (`bin`, `boot`, `dev`, `etc`, `home`, `lib`, `mnt`, `opt`, `proc`, `root`, `run`, `sbin`, `srv`, `sys`, `tmp`, `usr`, `var`), nümunə fayllar, **`ls -l /`** zamanı `# izah` və **`fhs`** cədvəli. |
 | **`nano` redaktoru və `vim` bələdçisi** | `nano <fayl>` terminaldaxili redaktor paneli açır (`Ctrl+O` saxla, `Ctrl+X` çıx); `vim`/`vi` isə qısa istifadə bələdçisini göstərir. |
 | **Bash-tipli qısayollar və `Tab`** | `Tab` (komanda, fayl, qovluq, gizli dotfile və çoxlu variant siyahısı), `Ctrl+C`, `Ctrl+Z`, `Ctrl+L`, `Ctrl+D`, `Ctrl+U`, `Ctrl+W`, `↑/↓` tarixçə. |
@@ -144,6 +144,19 @@ cd linux_dersleri
 | <kbd>Esc</kbd> | Açıq pəncərəni bağla |
 
 > **Qeyd:** Virtual terminal tədris məqsədli brauzerdaxili simulyasiyadır; real əməliyyat sisteminə və ya şəbəkəyə heç bir əmr göndərmir.
+
+---
+
+## ✅ Test, CI və Sənədlər
+
+```bash
+node scripts/validate.js
+```
+
+- **Avtomatik CI:** `.github/workflows/ci.yml` hər `push` və `pull_request`-də sintaksis, link, təhlükəsizlik (`eval`/`new Function`/`innerHTML`), quiz bütövlüyü və qarışdırma məntiqini yoxlayır.
+- **Yaddaş:** `js/progress.js` — versiyalanmış `localStorage` (`SCHEMA_VERSION = 2`), `exportData()` / `importData()`, prototype-pollution qoruması və in-memory fallback.
+- **Terminal əlavələri:** `du -sh`, `whereis`, **10 avtomatik tapşırıq** və `js/quiz.js`-də test bitdikdən sonra cavab kilidi.
+- **Əlavə sənədlər:** [AUDIT_REPORT.md](AUDIT_REPORT.md) · [TESTING.md](TESTING.md) · [SECURITY.md](SECURITY.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
