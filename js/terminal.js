@@ -12,7 +12,7 @@
     "kill", "df", "free", "lsblk", "dmesg", "uptime", "env", "export", "unset",
     "alias", "unalias", "source", "which", "history", "bash", "sh", "nano",
     "vim", "vi", "ss", "ip", "systemctl", "journalctl", "crontab",
-    "clear", "help", "man", "reset", "jobs", "fg", "fhs"
+    "clear", "help", "man", "reset", "jobs", "fg", "fhs", "du", "whereis"
   ];
 
   var INFO_ONLY_CMDS = [
@@ -89,7 +89,9 @@
     unset: "unset <VAR> — mühit dəyişənini silir.",
     jobs: "jobs — dayandırılmış (Ctrl+Z) arxa plan işlərini göstərir (simulyasiya).",
     fg: "fg — dayandırılmış işi ön plana qaytarır (simulyasiya).",
-    fhs: "fhs — Linux kök (/) qovluqlarının nəyə yaradığını izah edən cədvəli göstərir."
+    fhs: "fhs — Linux kök (/) qovluqlarının nəyə yaradığını izah edən cədvəli göstərir.",
+    du: "du [-sh] [yol] — fayl və qovluqların təxmini ölçüsünü hesablayır.",
+    whereis: "whereis <komanda> — komandanın binary və man səhifəsi yerlərini göstərir."
   };
 
   function createInitialFs() {
@@ -602,6 +604,33 @@
       out = "Linux Fayl Sistemi Ağacı (FHS — /):\n" + Object.keys(rootChildren).sort().map(function (k) {
         return "  /" + k.padEnd(8) + " — " + (rootChildren[k].desc || "");
       }).join("\n") + "\n";
+    } else if (cmd === "du") {
+      function calcSize(nd) {
+        if (!nd) return 0;
+        if (nd.type === "file") return (nd.content || "").length;
+        if (nd.type === "symlink") return (nd.target || "").length;
+        if (nd.type === "dir") {
+          var sum = 4096;
+          Object.keys(nd.children || {}).forEach(function (ck) { sum += calcSize(nd.children[ck]); });
+          return sum;
+        }
+        return 0;
+      }
+      function fmtBytes(b) {
+        if (b >= 1048576) return (b / 1048576).toFixed(1) + "M";
+        if (b >= 1024) return (b / 1024).toFixed(1) + "K";
+        return b + "B";
+      }
+      var duPath = args.filter(function (a) { return a[0] !== "-"; })[0] || ".";
+      var duNode = getNode(st.fs, normPath(st.cwd, duPath));
+      if (!duNode) err = "du: '" + duPath + "' tapılmadı\n";
+      else out = fmtBytes(calcSize(duNode)) + "\t" + duPath + "\n";
+    } else if (cmd === "whereis") {
+      var wiCmd = args[0] || "";
+      if (!wiCmd) err = "whereis: komanda adı göstərilməlidir\n";
+      else if (KNOWN_CMDS.indexOf(wiCmd) !== -1) {
+        out = wiCmd + ": /usr/bin/" + wiCmd + (MAN[wiCmd] ? " /usr/share/man/man1/" + wiCmd + ".1.gz" : "") + "\n";
+      } else out = wiCmd + ":\n";
     } else if (cmd === "which") {
       var wCmd = args[0] || "";
       if (st.aliases[wCmd]) out = wCmd + ": aliased to '" + st.aliases[wCmd] + "'\n";

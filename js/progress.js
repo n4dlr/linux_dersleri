@@ -2,26 +2,44 @@
   "use strict";
   var LG = window.LinuxGuide = window.LinuxGuide || {};
   var KEY = "linux_guide_state_v1";
-  var DEF = { completed: [], tasks: {}, quizScores: {}, lastLesson: 1, theme: null, challenges: [] };
+  var SCHEMA_VERSION = 2;
+  var DEF = { version: SCHEMA_VERSION, completed: [], tasks: {}, quizScores: {}, lastLesson: 1, theme: null, challenges: [] };
+  var memState = null;
 
+  function isSafeKey(k) { return k !== "__proto__" && k !== "constructor" && k !== "prototype"; }
+  function sanitizeMap(obj) {
+    var out = {};
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return out;
+    Object.keys(obj).forEach(function (k) { if (isSafeKey(k)) out[k] = obj[k]; });
+    return out;
+  }
+  function sanitizeState(p) {
+    if (!p || typeof p !== "object" || Array.isArray(p)) return Object.assign({}, DEF, { completed: [], tasks: {}, quizScores: {}, challenges: [] });
+    return {
+      version: SCHEMA_VERSION,
+      completed: Array.isArray(p.completed) ? p.completed.filter(function (x) { return typeof x === "number"; }) : [],
+      tasks: sanitizeMap(p.tasks),
+      quizScores: sanitizeMap(p.quizScores),
+      lastLesson: typeof p.lastLesson === "number" && p.lastLesson >= 1 ? Math.floor(p.lastLesson) : 1,
+      theme: p.theme === "dark" || p.theme === "light" ? p.theme : null,
+      challenges: Array.isArray(p.challenges) ? p.challenges.filter(function (x) { return typeof x === "string"; }) : []
+    };
+  }
   function load() {
+    if (memState) return sanitizeState(memState);
     try {
       var raw = localStorage.getItem(KEY);
-      if (!raw) return Object.assign({}, DEF, { completed: [], tasks: {}, quizScores: {}, challenges: [] });
-      var p = JSON.parse(raw);
-      return {
-        completed: Array.isArray(p.completed) ? p.completed : [],
-        tasks: p.tasks && typeof p.tasks === "object" ? p.tasks : {},
-        quizScores: p.quizScores && typeof p.quizScores === "object" ? p.quizScores : {},
-        lastLesson: typeof p.lastLesson === "number" ? p.lastLesson : 1,
-        theme: p.theme === "dark" || p.theme === "light" ? p.theme : null,
-        challenges: Array.isArray(p.challenges) ? p.challenges : []
-      };
+      if (!raw) return sanitizeState(null);
+      return sanitizeState(JSON.parse(raw));
     } catch (e) {
-      return Object.assign({}, DEF, { completed: [], tasks: {}, quizScores: {}, challenges: [] });
+      return sanitizeState(null);
     }
   }
-  function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function save(st) {
+    st.version = SCHEMA_VERSION;
+    memState = sanitizeState(st);
+    try { localStorage.setItem(KEY, JSON.stringify(memState)); return true; } catch (e) { return false; }
+  }
 
   LG.progress = {
     getState: load,
@@ -37,6 +55,15 @@
     markChallenge: function (cid) { var s = load(); if (s.challenges.indexOf(cid) === -1) { s.challenges.push(cid); save(s); } },
     setTheme: function (t) { var s = load(); s.theme = t; save(s); },
     getTheme: function () { return load().theme; },
-    reset: function () { try { localStorage.removeItem(KEY); } catch (e) {} }
+    exportData: function () { return JSON.stringify(load(), null, 2); },
+    importData: function (jsonStr) {
+      try {
+        var parsed = JSON.parse(jsonStr);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { ok: false, error: "Yanlış JSON strukturu." };
+        save(sanitizeState(parsed));
+        return { ok: true };
+      } catch (e) { return { ok: false, error: "JSON oxuna bilmədi: " + e.message }; }
+    },
+    reset: function () { memState = sanitizeState(null); try { localStorage.removeItem(KEY); } catch (e) {} }
   };
 })();
