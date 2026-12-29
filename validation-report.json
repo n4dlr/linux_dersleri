@@ -1,0 +1,13 @@
+{
+  "repository": "linux_dersleri",
+  "totalLessons": 32,
+  "totalQuizGroups": 32,
+  "totalQuestions": 171,
+  "invalidQuestions": 0,
+  "duplicateIds": 0,
+  "duplicateQuestions": 0,
+  "duplicateOptions": 0,
+  "missingAnswers": 0,
+  "invalidCorrectAnswers": 0,
+  "status": "PASS"
+}

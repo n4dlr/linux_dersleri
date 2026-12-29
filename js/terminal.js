@@ -739,9 +739,19 @@
       if (!rl || rl.type !== "symlink") err = "readlink: simvolik link deyil və ya tapılmadı\n";
       else out = rl.target + "\n";
     } else if (cmd === "realpath") {
-      var rpArg = normPath(st.cwd, args[0] || ".");
-      var rNode = getNode(st.fs, rpArg);
-      out = (rNode && rNode.type === "symlink" ? normPath(st.cwd, rNode.target) : rpArg) + "\n";
+      var curPath = normPath(st.cwd, args[0] || ".");
+      var seenSym = {}, hops = 0, loopErr = false;
+      while (hops < 16) {
+        if (seenSym[curPath]) { loopErr = true; break; }
+        var rn = getNode(st.fs, curPath);
+        if (!rn || rn.type !== "symlink") break;
+        seenSym[curPath] = true;
+        var parentDir = curPath.split("/").slice(0, -1).join("/") || "/";
+        curPath = normPath(parentDir, rn.target);
+        hops++;
+      }
+      if (loopErr || hops >= 16) err = "realpath: '" + (args[0] || ".") + "': çoxlu simvolik link dövrü (ELOOP)\n";
+      else out = curPath + "\n";
     } else if (cmd === "basename") {
       var bp = (args[0] || "").replace(/\/+$/, "").split("/").pop() || "/";
       if (args[1] && bp.endsWith(args[1])) bp = bp.slice(0, -args[1].length);
